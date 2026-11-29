@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** tested
+**Status:** building
 
 **Type:** slice
 
@@ -125,6 +125,17 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
   both `app` and `migrate` images end in `abc123` (criterion 8). `git diff` does
   not touch `.github/workflows/ci.yml` (criterion 10).
 - Commit: `chore: require IMAGE_TAG in the production compose file`
+- Done: yes
+
+### Step 4 (review round 1: F2 and F3)
+
+- Files: `docs/evidence/006-health-version.md`
+- Tests: none, because this step changes only evidence text. F2: criterion 7 is
+  proven by the developer's own run of the literal
+  `docker compose -f docker-compose.prod.yml config` command, and criterion 8 by
+  the same command with `IMAGE_TAG` set, once the developer pastes that output.
+  F3: the build-failure note is reworded, and points to issue #41.
+- Commit: `docs: prove criteria 7 and 8 with the literal command`
 - Done: yes
 
 ## Evidence and review
