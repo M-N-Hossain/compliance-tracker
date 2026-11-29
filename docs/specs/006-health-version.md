@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** tested
+**Status:** building
 
 **Type:** slice
 
@@ -46,8 +46,9 @@ of failing.
    then the body holds `"version": "dev"`.
 7. Given `IMAGE_TAG` is not set, when `docker compose -f docker-compose.prod.yml
 config` runs, then it fails with the message `set IMAGE_TAG in .env`.
-8. Given `IMAGE_TAG=abc123` is set, when the same `config` command runs, then it
-   succeeds and shows both the `app` and `migrate` images tagged `abc123`.
+8. Given `IMAGE_TAG=abc123` is set, when
+   `docker compose -f docker-compose.prod.yml config --images` runs, then it
+   succeeds and prints both the `app` and `migrate` images tagged `abc123`.
 9. Given the running app (end to end test, no login), when `GET /api/health` is
    called, then `status` is `"ok"` and `version` is a non-empty string.
 10. The diff does not touch `.github/workflows/ci.yml`, and does not change the
@@ -133,9 +134,20 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
 - Tests: none, because this step changes only evidence text. F2: criterion 7 is
   proven by the developer's own run of the literal
   `docker compose -f docker-compose.prod.yml config` command, and criterion 8 by
-  the same command with `IMAGE_TAG` set, once the developer pastes that output.
-  F3: the build-failure note is reworded, and points to issue #41.
+  the same command with `IMAGE_TAG` set. The developer pasted both outputs, and
+  Step 5 records them in the evidence file. F3: the build-failure note is reworded, and points to issue #41.
 - Commit: `docs: prove criteria 7 and 8 with the literal command`
+- Done: yes
+
+### Step 5 (review round 2: F9 and F10)
+
+- Files: `docs/evidence/006-health-version.md`, `docs/specs/006-health-version.md`
+- Tests: none, because this step changes only evidence and spec text. F9: the
+  developer's pasted output for criteria 7 and 8 is recorded in the evidence file,
+  with the commit it ran at, and Step 4's text says the output was pasted. F10:
+  criterion 8 is reworded to name `config --images`, so it matches the command that
+  was run.
+- Commit: `docs: record the pasted output for criteria 7 and 8`
 - Done: yes
 
 ## Evidence and review

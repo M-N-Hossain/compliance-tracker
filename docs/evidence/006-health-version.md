@@ -17,18 +17,18 @@ Date: 2026-11-29. Commit: 695a082.
 | `npm run build`                                     | pass on the second run, the first run stopped (see notes) |
 | `docker build --target runner` with and without arg | pass, both images built                                   |
 
-| Criterion | Result | Evidence                                                                                                                                                        |
-| --------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1         | pass   | `health.db.test.ts`: "answers 200 with the up body and the running version, and is not cached"                                                                  |
-| 2         | pass   | `health.db.test.ts`: "reports the version dev when APP_VERSION is not set"                                                                                      |
-| 3         | pass   | `health.test.ts`: "answers 503 with the down body, is not cached, and logs only the error's name and code" (unchanged, exact body check)                        |
-| 4         | pass   | `npm run build` output: `├ ƒ /api/health`, and `export const dynamic = "force-dynamic"` in the route                                                            |
-| 5         | pass   | image built with `--build-arg APP_VERSION=test123` answered `{"status":"ok","database":"up","version":"test123"}`                                               |
-| 6         | pass   | image built without the arg answered `{"status":"ok","database":"up","version":"dev"}`                                                                          |
-| 7         | pass   | `ps` without IMAGE_TAG: `required variable IMAGE_TAG is missing a value: set IMAGE_TAG in .env`, for app and migrate; the developer's literal run gave the same |
-| 8         | pass   | `ps` with `IMAGE_TAG=abc123` exits 0; the developer's `config --images` run printed `...compliance-tracker-migrate:abc123` and `...compliance-tracker:abc123`   |
-| 9         | pass   | `health.spec.ts`: "the health check answers without a login and names its version"                                                                              |
-| 10        | pass   | `git diff origin/main..HEAD`: no `ci.yml`; Dockerfile hunk only at lines 95 to 98 (after last `COPY`, before `USER node`)                                       |
+| Criterion | Result | Evidence                                                                                                                                                                       |
+| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1         | pass   | `health.db.test.ts`: "answers 200 with the up body and the running version, and is not cached"                                                                                 |
+| 2         | pass   | `health.db.test.ts`: "reports the version dev when APP_VERSION is not set"                                                                                                     |
+| 3         | pass   | `health.test.ts`: "answers 503 with the down body, is not cached, and logs only the error's name and code" (unchanged, exact body check)                                       |
+| 4         | pass   | `npm run build` output: `├ ƒ /api/health`, and `export const dynamic = "force-dynamic"` in the route                                                                           |
+| 5         | pass   | image built with `--build-arg APP_VERSION=test123` answered `{"status":"ok","database":"up","version":"test123"}`                                                              |
+| 6         | pass   | image built without the arg answered `{"status":"ok","database":"up","version":"dev"}`                                                                                         |
+| 7         | pass   | `ps` without IMAGE_TAG: `required variable IMAGE_TAG is missing a value: set IMAGE_TAG in .env`, for app and migrate; the developer's literal run printed the same (see notes) |
+| 8         | pass   | `ps` with `IMAGE_TAG=abc123` exits 0; the developer's `config --images` run printed `...compliance-tracker-migrate:abc123` and `...compliance-tracker:abc123`                  |
+| 9         | pass   | `health.spec.ts`: "the health check answers without a login and names its version"                                                                                             |
+| 10        | pass   | `git diff origin/main..HEAD`: no `ci.yml`; Dockerfile hunk only at lines 95 to 98 (after last `COPY`, before `USER node`)                                                      |
 
 Security checklist tests: none required. The route touches no company data, so
 there is no cross-tenant test, and it has no AI, R2 or role logic.
@@ -36,10 +36,22 @@ there is no cross-tenant test, and it has no AI, R2 or role logic.
 Notes:
 
 - Criteria 7 and 8: the project hook blocks the `config` command for Claude, because it can print
-  secrets from `.env`. The developer ran the literal command in their own terminal earlier in this
-  session (review finding F2, Step 4), not during this run. No commit has changed
-  `docker-compose.prod.yml` since then, and this run repeated the `ps` check with the same results.
-  Criterion 8 used `config --images`, which prints only image names.
+  secrets from `.env`. The developer ran it in their own terminal on 2026-11-29, on branch
+  `feat/006-health-version` at commit 35146d6 (review finding F2, Step 4), not during this run.
+  `docker-compose.prod.yml` has not changed since commit bac909a, and this run repeated the `ps` check
+  with the same results. Criterion 8 used `config --images`, which prints only image names. The
+  developer's pasted output (round 2, F9):
+
+  ```text
+  PS> docker compose -f docker-compose.prod.yml config
+  error while interpolating services.app.image: required variable IMAGE_TAG is missing a value: set IMAGE_TAG in .env
+  error while interpolating services.migrate.image: required variable IMAGE_TAG is missing a value: set IMAGE_TAG in .env
+
+  PS> $env:IMAGE_TAG="abc123"; docker compose -f docker-compose.prod.yml config --images; Remove-Item Env:IMAGE_TAG
+  ghcr.io/m-n-hossain/compliance-tracker-migrate:abc123
+  ghcr.io/m-n-hossain/compliance-tracker:abc123
+  ```
+
 - Criteria 5 and 6 ran the runner image next to the test database (host port 5433), not the full compose
   stack. They are command output, not automated tests, as the spec says.
 - Criterion 4: the `ƒ` marker comes from the passing build. The route's static or dynamic mode is not
@@ -83,8 +95,8 @@ Date: 2026-11-29. Commit: 03fd85e. Diff since round 1: `5d44374..03fd85e`, which
 
 | #   | Severity | File and line                                              | Finding                                                                                                                                                                                           | Source    | Decision                                                                                             |
 | --- | -------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
-| F9  | major    | `docs/evidence/006-health-version.md:28-29`, spec Step 4   | The developer's runs for criteria 7 and 8 are claimed but their output is not recorded, with no commit or date. Step 4 is marked done while its text says "once the developer pastes that output" | Spec, Bug | fix                                                                                                  |
-| F10 | major    | `docs/evidence/006-health-version.md:29`, spec criterion 8 | Criterion 8 names plain `config`, but the proof is `config --images`, a different command and output                                                                                              | Spec, Bug | fix                                                                                                  |
+| F9  | major    | `docs/evidence/006-health-version.md:28-29`, spec Step 4   | The developer's runs for criteria 7 and 8 are claimed but their output is not recorded, with no commit or date. Step 4 is marked done while its text says "once the developer pastes that output" | Spec, Bug | fixed in Step 5                                                                                      |
+| F10 | major    | `docs/evidence/006-health-version.md:29`, spec criterion 8 | Criterion 8 names plain `config`, but the proof is `config --images`, a different command and output                                                                                              | Spec, Bug | fixed in Step 5                                                                                      |
 | F11 | minor    | `docs/evidence/006-health-version.md:66-67`                | The round 1 rows for F2 and F3 keep stale line references, and the F2 row still says `config` "was never run", which the notes now contradict                                                     | Spec      | declined: round 1 is a record as of its commit, and the Decision column already says fixed in Step 4 |
 | F12 | minor    | `docs/evidence/006-health-version.md:17, 47-49`            | The build-failure counts read differently: F4 says "stopped twice", the new note describes one stop in this run                                                                                   | Spec      | declined: both counts are true, they describe different runs, and issue #41 tracks it                |
 | F13 | nit      | `docs/evidence/006-health-version.md:8`                    | The header names the docs-only commit 695a082 as the tested commit, and the branch head is 03fd85e. The tested code has not changed since bac909a                                                 | Spec, Bug | declined: nit                                                                                        |
