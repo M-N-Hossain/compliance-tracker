@@ -114,6 +114,7 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
   `migrate` stages untouched, and the new lines after the last `COPY` and before
   `USER node` (criterion 10).
 - Commit: `feat: bake the app version into the runner image`
+- Done: yes
 
 ### Step 3: A missing image tag fails loudly
 
