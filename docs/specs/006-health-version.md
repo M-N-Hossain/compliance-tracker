@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** reviewed
+**Status:** submitted
 
 **Type:** slice
 
