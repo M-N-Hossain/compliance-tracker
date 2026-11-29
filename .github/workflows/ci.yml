@@ -115,11 +115,13 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       # 1. App image: build it and keep it on this runner only (nothing is pushed yet).
+      #    APP_VERSION is baked in so /api/health can report which version is running.
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
           load: true
+          build-args: APP_VERSION=${{ steps.vars.outputs.tag }}
           tags: ghcr.io/m-n-hossain/compliance-tracker:${{ steps.vars.outputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -176,5 +178,98 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          build-args: APP_VERSION=${{ steps.vars.outputs.tag }}
           tags: ghcr.io/m-n-hossain/compliance-tracker:${{ steps.vars.outputs.tag }}
           cache-from: type=gha
+
+  # Runs after the images are pushed. It waits at the "production" gate (main only, you approve),
+  # then asks AWS Systems Manager to run the deploy on the server. No SSH port is opened.
+  # The environment name must match the AWS trust policy exactly: environment:production.
+  deploy:
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    # id-token lets this job ask GitHub for the OIDC token. It writes nothing to the repo.
+    permissions:
+      id-token: write
+      contents: read
+    # Never two deploys at once, and never cancel one halfway.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.build-and-push.outputs.tag }}
+      INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+      SITE: https://compliance.nayeem.app
+    steps:
+      # The tag goes into a shell command on the server, so only accept 7 hex characters.
+      - name: Check the tag looks right
+        run: |
+          [[ "$TAG" =~ ^[0-9a-f]{7}$ ]] || { echo "Bad tag: $TAG"; exit 1; }
+
+      # Debug: print the claims GitHub puts in the token (never the token itself),
+      # so a trust-policy mismatch is easy to see. Remove this step after the first success.
+      - name: Show the token claims
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          payload=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#payload} % 4 )) -ne 0 ]; do payload="${payload}="; done
+          echo "$payload" | base64 -d | jq '{sub, ref, aud, environment}'
+
+      # Exchange the OIDC token for short-lived AWS credentials (role from the environment variables).
+      # Pin to a full commit id: run  git ls-remote https://github.com/aws-actions/configure-aws-credentials "refs/tags/v6.2.3*"
+      - uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # v6.2.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Run as the "ubuntu" user, because the ghcr.io login for pulling lives in its home folder.
+      - name: Send the deploy command
+        id: send
+        run: |
+          APP=/home/ubuntu/app
+          SCRIPT="cd $APP && sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=${TAG}/' .env && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d"
+          PARAMS=$(jq -nc --arg s "sudo -u ubuntu -H bash -c \"$SCRIPT\"" '{commands: [$s]}')
+          CMD_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy $TAG" \
+            --parameters "$PARAMS" \
+            --query Command.CommandId --output text)
+          echo "cmd_id=$CMD_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the command to finish
+        env:
+          CMD_ID: ${{ steps.send.outputs.cmd_id }}
+        run: |
+          STATUS=Pending
+          for i in $(seq 1 60); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" \
+              --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            echo "[$i] $STATUS"
+            case "$STATUS" in
+              Pending|InProgress|Delayed) sleep 10 ;;
+              *) break ;;
+            esac
+          done
+          echo "--- output ---"
+          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+            --query StandardOutputContent --output text
+          echo "--- errors ---"
+          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+            --query StandardErrorContent --output text
+          [ "$STATUS" = "Success" ]
+
+      # The proof: the live site must report the version we just deployed.
+      - name: Check the live version
+        run: |
+          for i in $(seq 1 30); do
+            V=$(curl -fsS --max-time 10 "$SITE/api/health" | jq -r .version 2>/dev/null || echo none)
+            echo "[$i] live version: $V (want $TAG)"
+            [ "$V" = "$TAG" ] && exit 0
+            sleep 10
+          done
+          echo "The new version did not come up"; exit 1
