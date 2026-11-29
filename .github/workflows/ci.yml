@@ -209,15 +209,7 @@ jobs:
         run: |
           [[ "$TAG" =~ ^[0-9a-f]{7}$ ]] || { echo "Bad tag: $TAG"; exit 1; }
 
-      # Debug: print the claims GitHub puts in the token (never the token itself),
-      # so a trust-policy mismatch is easy to see. Remove this step after the first success.
-      - name: Show the token claims
-        run: |
-          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          payload=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
-          while [ $(( ${#payload} % 4 )) -ne 0 ]; do payload="${payload}="; done
-          echo "$payload" | base64 -d | jq '{sub, ref, aud, environment}'
+          SCRIPT="cd $APP && grep '^IMAGE_TAG=' .env && IMAGE_TAG=${TAG} docker compose -f docker-compose.prod.yml pull && sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=${TAG}/' .env && docker compose -f docker-compose.prod.yml up -d"
 
       # Exchange the OIDC token for short-lived AWS credentials (role from the environment variables).
       # Pin to a full commit id: run  git ls-remote https://github.com/aws-actions/configure-aws-credentials "refs/tags/v6.2.3*"
