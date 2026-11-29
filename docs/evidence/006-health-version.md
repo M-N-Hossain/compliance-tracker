@@ -88,6 +88,8 @@ Date: 2026-11-29. Commit: 5d44374.
 
 Date: 2026-11-29. Commit: 03fd85e. Diff since round 1: `5d44374..03fd85e`, which changes only this file and the spec.
 
+Closed: 2026-11-29, commit 583f818. The developer read the fix diff.
+
 | Review   | Result                                                       |
 | -------- | ------------------------------------------------------------ |
 | Spec     | ran (review-code subagent)                                   |

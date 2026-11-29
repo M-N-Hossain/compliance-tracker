@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** tested
+**Status:** reviewed
 
 **Type:** slice
 
@@ -166,7 +166,8 @@ Full tables and findings:
   and the retry passed (issue #41).
 - Review: 2 rounds, no blockers and no security finding. Round 1 (commit
   5d44374): 8 findings, 2 fixed in Step 4 (F2, F3), 2 sent to issues #40 and #41,
-  and 4 nits declined. Round 2 (commit 03fd85e): 6 findings, 2 marked fix (F9, F10:
-  recorded output for criteria 7 and 8, and the wording of criterion 8), 2 declined
-  with reasons (F11, F12), and 2 nits declined. Major F1 (deploy needs `IMAGE_TAG`)
+  and 4 nits declined. Round 2 (commit 03fd85e): 6 findings, 2 fixed in Step 5 (F9,
+  F10: recorded output for criteria 7 and 8, and the wording of criterion 8), 2
+  declined with reasons (F11, F12), and 2 nits declined. Round 2 was closed after
+  the developer read the fix diff. Major F1 (deploy needs `IMAGE_TAG`)
   waits in issue #40.
