@@ -5,7 +5,7 @@ keeps the plan and a short result. This file keeps the proof.
 
 ## Evidence
 
-Date: 2026-11-29. Commit: 695a082.
+Date: 2026-11-29. Commit: 1832161. Only documents changed after bac909a, which holds the last change to code, the Dockerfile and the compose file.
 
 | Check                                               | Result                                                    |
 | --------------------------------------------------- | --------------------------------------------------------- |
@@ -58,7 +58,8 @@ Notes:
   also checked by a test.
 - `npm run build` stopped on its first run in this run, with
   `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability`, after it had
-  printed the route list. The second run passed. This slice did not cause it. It is tracked in issue #41.
+  printed the route list. The second run passed. The same happened in the earlier test run. This slice did
+  not cause it. It is tracked in issue #41.
 
 ## Review
 

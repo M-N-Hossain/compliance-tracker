@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** building
+**Status:** tested
 
 **Type:** slice
 
@@ -155,15 +155,15 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
 Full tables and findings:
 [docs/evidence/006-health-version.md](../evidence/006-health-version.md).
 
-- Tests (commit 695a082, 2026-11-29): `npm run check`, 118 unit tests, 184 Vitest
+- Tests (commit 1832161, 2026-11-29): `npm run check`, 118 unit tests, 184 Vitest
   tests, 23 browser tests and the hook test (64 of 64) pass. All 10 criteria pass.
 - Limits: no screen change, so `/ui-test` is skipped. Criteria 5 and 6 are command
   output from the runner image next to the test database. Criteria 7 and 8 were
-  re-checked with `docker compose ps` in this run, and the literal `config` run is
-  the developer's, from earlier in the session, because the hook blocks it for
-  Claude. Criterion 4 relies on the build listing, not a test. The first
-  `npm run build` stopped with a Next.js `SecurityFatalError` and the retry passed
-  (issue #41).
+  re-checked with `docker compose ps` in this run. The literal `config` runs are
+  the developer's, recorded with their output in the evidence file, because the
+  hook blocks that command for Claude. Criterion 4 relies on the build listing,
+  not a test. The first `npm run build` stopped with a Next.js `SecurityFatalError`
+  and the retry passed (issue #41).
 - Review: 2 rounds, no blockers and no security finding. Round 1 (commit
   5d44374): 8 findings, 2 fixed in Step 4 (F2, F3), 2 sent to issues #40 and #41,
   and 4 nits declined. Round 2 (commit 03fd85e): 6 findings, 2 marked fix (F9, F10:
