@@ -49,4 +49,23 @@ known security vulnerability`, and passed when retried. The failure is not cause
 
 ## Review
 
-Not run yet. /review-changes adds a "### Round N" heading here for each round.
+### Round 1
+
+Date: 2026-11-29. Commit: 5d44374.
+
+| Review   | Result                                        |
+| -------- | --------------------------------------------- |
+| Spec     | ran (review-code subagent)                    |
+| Bug      | ran (`/code-review medium`, base origin/main) |
+| Security | ran (`/security-review`), no finding          |
+
+| #   | Severity | File and line                               | Finding                                                                                                                                                                              | Source    | Decision      |
+| --- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------- |
+| F1  | major    | `docker-compose.prod.yml:18`                | `IMAGE_TAG` is now required. If the server `.env` or the deploy step does not set it, `docker compose up` aborts and neither `migrate` nor `app` is updated                          | Bug       | issue #40     |
+| F2  | minor    | `docs/specs/006-health-version.md:3`        | Status is tested and criteria 7 and 8 read pass, but the literal `docker compose ... config` command was never run (the hook blocks it); `ps` and `pull --dry-run` were used instead | Spec, Bug | fix           |
+| F3  | minor    | `docs/evidence/006-health-version.md:46-48` | The build-failure note repeats "passed when retried" and points to a "finding below" that did not exist. The Next.js `SecurityFatalError` is tracked nowhere                         | Spec, Bug | fix           |
+| F4  | minor    | `package.json:39`                           | `npm run build` stopped twice with `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability` (next 16.4.3). It could show up in the CI image build | Spec      | issue #41     |
+| F5  | nit      | `Dockerfile:97`                             | `ci.yml` does not pass `--build-arg APP_VERSION` yet, so every CI image reports `dev` until the developer adds it (out of scope here)                                                | Bug       | declined: nit |
+| F6  | nit      | `test/api-test/health.db.test.ts:21`        | No test for an empty `APP_VERSION`, which `--build-arg APP_VERSION=` produces. The route handles it with `\|\|`                                                                      | Spec      | declined: nit |
+| F7  | nit      | `docs/specs/006-health-version.md:135`      | The spec names bac909a as the tested commit, but the evidence file came in 5d44374. The tested code did not change in between                                                        | Spec      | declined: nit |
+| F8  | nit      | `app/api/health/route.ts:27`                | The public answer shows whatever `APP_VERSION` holds. Nothing in code limits it to a hash or tag, so a pipeline could expose a sensitive string                                      | Bug       | declined: nit |

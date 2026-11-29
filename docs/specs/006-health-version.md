@@ -138,4 +138,6 @@ Full tables and findings:
   output from the runner image next to the test database. Criteria 7 and 8 were
   proven with `docker compose ps` and `pull --dry-run`, because the hook blocks
   `docker compose config`. Criterion 4 relies on the build listing, not a test.
-- Review: not run yet.
+- Review: round 1 (commit 5d44374), no blockers and no security finding. Of 8
+  findings, 2 are marked fix (F2, F3: evidence for criteria 7 and 8, and the
+  evidence notes), 2 went to issues #40 and #41, and 4 nits were declined.
