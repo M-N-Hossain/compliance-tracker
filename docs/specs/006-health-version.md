@@ -152,6 +152,9 @@ Full tables and findings:
   Claude. Criterion 4 relies on the build listing, not a test. The first
   `npm run build` stopped with a Next.js `SecurityFatalError` and the retry passed
   (issue #41).
-- Review: round 1 (commit 5d44374), no blockers and no security finding. Of 8
-  findings, 2 are marked fix (F2, F3: evidence for criteria 7 and 8, and the
-  evidence notes), 2 went to issues #40 and #41, and 4 nits were declined.
+- Review: 2 rounds, no blockers and no security finding. Round 1 (commit
+  5d44374): 8 findings, 2 fixed in Step 4 (F2, F3), 2 sent to issues #40 and #41,
+  and 4 nits declined. Round 2 (commit 03fd85e): 6 findings, 2 marked fix (F9, F10:
+  recorded output for criteria 7 and 8, and the wording of criterion 8), 2 declined
+  with reasons (F11, F12), and 2 nits declined. Major F1 (deploy needs `IMAGE_TAG`)
+  waits in issue #40.

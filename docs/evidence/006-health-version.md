@@ -70,3 +70,22 @@ Date: 2026-11-29. Commit: 5d44374.
 | F6  | nit      | `test/api-test/health.db.test.ts:21`        | No test for an empty `APP_VERSION`, which `--build-arg APP_VERSION=` produces. The route handles it with `\|\|`                                                                      | Spec      | declined: nit   |
 | F7  | nit      | `docs/specs/006-health-version.md:135`      | The spec names bac909a as the tested commit, but the evidence file came in 5d44374. The tested code did not change in between                                                        | Spec      | declined: nit   |
 | F8  | nit      | `app/api/health/route.ts:27`                | The public answer shows whatever `APP_VERSION` holds. Nothing in code limits it to a hash or tag, so a pipeline could expose a sensitive string                                      | Bug       | declined: nit   |
+
+### Round 2
+
+Date: 2026-11-29. Commit: 03fd85e. Diff since round 1: `5d44374..03fd85e`, which changes only this file and the spec.
+
+| Review   | Result                                                       |
+| -------- | ------------------------------------------------------------ |
+| Spec     | ran (review-code subagent)                                   |
+| Bug      | ran (`/code-review medium`, diff since 5d44374)              |
+| Security | ran (`/security-review`), no finding (the diff is docs only) |
+
+| #   | Severity | File and line                                              | Finding                                                                                                                                                                                           | Source    | Decision                                                                                             |
+| --- | -------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| F9  | major    | `docs/evidence/006-health-version.md:28-29`, spec Step 4   | The developer's runs for criteria 7 and 8 are claimed but their output is not recorded, with no commit or date. Step 4 is marked done while its text says "once the developer pastes that output" | Spec, Bug | fix                                                                                                  |
+| F10 | major    | `docs/evidence/006-health-version.md:29`, spec criterion 8 | Criterion 8 names plain `config`, but the proof is `config --images`, a different command and output                                                                                              | Spec, Bug | fix                                                                                                  |
+| F11 | minor    | `docs/evidence/006-health-version.md:66-67`                | The round 1 rows for F2 and F3 keep stale line references, and the F2 row still says `config` "was never run", which the notes now contradict                                                     | Spec      | declined: round 1 is a record as of its commit, and the Decision column already says fixed in Step 4 |
+| F12 | minor    | `docs/evidence/006-health-version.md:17, 47-49`            | The build-failure counts read differently: F4 says "stopped twice", the new note describes one stop in this run                                                                                   | Spec      | declined: both counts are true, they describe different runs, and issue #41 tracks it                |
+| F13 | nit      | `docs/evidence/006-health-version.md:8`                    | The header names the docs-only commit 695a082 as the tested commit, and the branch head is 03fd85e. The tested code has not changed since bac909a                                                 | Spec, Bug | declined: nit                                                                                        |
+| F14 | nit      | `docs/specs/006-health-version.md:156`                     | The review line says "no blockers" but does not say that major F1 (deploy needs `IMAGE_TAG`) waits in issue #40 and should be done before the first deploy                                        | Bug       | declined: nit                                                                                        |
