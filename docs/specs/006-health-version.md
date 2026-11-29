@@ -1,6 +1,6 @@
 # 006: Report the running app version in /api/health
 
-**Status:** building
+**Status:** tested
 
 **Type:** slice
 
@@ -129,4 +129,13 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
 
 ## Evidence and review
 
-Not run yet. Full tables and findings: docs/evidence/006-health-version.md.
+Full tables and findings:
+[docs/evidence/006-health-version.md](../evidence/006-health-version.md).
+
+- Tests (commit bac909a, 2026-11-29): `npm run check`, 118 unit tests, 184 Vitest
+  tests, 23 browser tests and the hook test (64 of 64) pass. All 10 criteria pass.
+- Limits: no screen change, so `/ui-test` is skipped. Criteria 5 and 6 are command
+  output from the runner image next to the test database. Criteria 7 and 8 were
+  proven with `docker compose ps` and `pull --dry-run`, because the hook blocks
+  `docker compose config`. Criterion 4 relies on the build listing, not a test.
+- Review: not run yet.
