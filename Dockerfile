@@ -92,6 +92,11 @@ COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 
+# The version CI passes with --build-arg. /api/health reports it, so a deploy can check what runs.
+# It sits after the COPY lines on purpose: a new value then only rebuilds the layers below it.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 # From here on, run as the unprivileged "node" user instead of root.
 USER node
 
