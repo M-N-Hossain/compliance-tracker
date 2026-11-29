@@ -125,6 +125,7 @@ config` runs, then it fails with the message `set IMAGE_TAG in .env`.
   both `app` and `migrate` images end in `abc123` (criterion 8). `git diff` does
   not touch `.github/workflows/ci.yml` (criterion 10).
 - Commit: `chore: require IMAGE_TAG in the production compose file`
+- Done: yes
 
 ## Evidence and review
 
