@@ -67,6 +67,12 @@ CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
 # A brand new stage: it inherits NOTHING from the builder, not even the fake ENV values.
 FROM node:22-slim AS runner
 
+
+# Install OS security fixes that are newer than the base image.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
 # The runner only runs "node server.js". Remove the package managers it never uses.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
