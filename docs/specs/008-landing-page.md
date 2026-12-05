@@ -134,6 +134,7 @@ Not run yet. Full tables and findings: docs/evidence/008-landing-page.md.
   - browser: a newly registered user sees "Go to dashboard" leading to
     `/dashboard`, and neither "Create an account" nor "Log in" (criterion 2)
 - Commit: `feat: replace the starter page with the landing page`
+- Done: yes
 
 ### Step 4: The sections below
 
