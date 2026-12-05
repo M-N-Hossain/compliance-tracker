@@ -32,6 +32,23 @@ test("a logged-in user gets a way to the dashboard instead", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
 });
 
+test("a business type opens by mouse and by keyboard", async ({ page }) => {
+  await page.goto("/");
+
+  const products = page.locator("details").filter({ hasText: "Physical products" });
+  const certificate = products.getByText("CE marking declaration");
+  await expect(certificate).toBeHidden();
+  await products.locator("summary").click();
+  await expect(certificate).toBeVisible();
+
+  const data = page.locator("details").filter({ hasText: "Data collecting services" });
+  const other = data.getByText("Cookie consent compliance");
+  await expect(other).toBeHidden();
+  await data.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(other).toBeVisible();
+});
+
 // The app may catch a blocked call, so check the block's log as well.
 test.afterEach(() => {
   const log = "test/support/.blocked-network.log";

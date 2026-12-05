@@ -1,7 +1,11 @@
+import AiControl from "@/components/landing/aiControl";
 import CertificateStages from "@/components/landing/certificateStages";
+import ClosingCall from "@/components/landing/closingCall";
 import FolderVsChecklist from "@/components/landing/folderVsChecklist";
 import Hero from "@/components/landing/hero";
+import HowItWorks from "@/components/landing/howItWorks";
 import LandingHeader from "@/components/landing/landingHeader";
+import WhoItHelps from "@/components/landing/whoItHelps";
 import { isLoggedIn } from "@/lib/isLoggedIn";
 import { exampleRows } from "@/utils/landing";
 
@@ -19,6 +23,10 @@ export default async function LandingPage() {
         <Hero loggedIn={loggedIn} />
         <CertificateStages certificate={expiringSoon} />
         <FolderVsChecklist rows={rows} />
+        <WhoItHelps />
+        <HowItWorks />
+        <AiControl />
+        <ClosingCall loggedIn={loggedIn} />
       </main>
     </div>
   );

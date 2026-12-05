@@ -145,6 +145,7 @@ Not run yet. Full tables and findings: docs/evidence/008-landing-page.md.
   - browser: a business type opens with a click, another with the keyboard, and
     each then shows its certificates (criterion 6)
 - Commit: `feat: add the remaining landing page sections`
+- Done: yes
 
 ### Checked outside the steps
 
