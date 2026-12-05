@@ -98,7 +98,8 @@ the starter page.
   (issue #41). Criterion 1 follows only the first "Create an account" and "Log in"
   links. Criterion 3 is proven on the session helper with a fake error, not on the
   rendered page. CI does not run the browser tests.
-- **Review:** not run yet.
+- **Review:** 1 round. F1 and F2 are marked fix, none is fixed yet, 8 nits are
+  declined and no issue was opened.
 
 Full tables and findings: docs/evidence/008-landing-page.md.
 
