@@ -1,6 +1,6 @@
 # 008: Landing page on the front page
 
-**Status:** reviewed
+**Status:** submitted
 
 **Type:** slice
 
