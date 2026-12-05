@@ -18,18 +18,18 @@ Date: 2026-12-05. Commit: 6021350.
 | `npm run build`, first run                       | FAIL, exit 1, `SecurityFatalError` (see note) |
 | `npm run build`, retry                           | pass, exit 0                                  |
 
-| Criterion | Result  | Evidence                                                                              |
-| --------- | ------- | ------------------------------------------------------------------------------------- |
-| 1         | pass    | landing.spec: "a visitor sees the landing page and can get to sign-up and login"      |
-| 2         | pass    | landing.spec: "a logged-in user gets a way to the dashboard instead"                  |
-| 3         | pass    | isLoggedIn.test: "treats a session that cannot be read as logged out"                 |
-| 4         | pass    | landing.test: "dates the example from the given day" (two days)                       |
-| 5         | pass    | landing.test: "has the four business types, each listing only its own seed templates" |
-| 6         | pass    | landing.spec: "a business type opens by mouse and by keyboard"                        |
-| 7         | ui-test | waits for /ui-test                                                                    |
-| 8         | ui-test | waits for /ui-test                                                                    |
-| 9         | ui-test | waits for /ui-test                                                                    |
-| 10        | pass    | build retry, route table: `ƒ /` (Dynamic)                                             |
+| Criterion | Result | Evidence                                                                              |
+| --------- | ------ | ------------------------------------------------------------------------------------- |
+| 1         | pass   | landing.spec: "a visitor sees the landing page and can get to sign-up and login"      |
+| 2         | pass   | landing.spec: "a logged-in user gets a way to the dashboard instead"                  |
+| 3         | pass   | isLoggedIn.test: "treats a session that cannot be read as logged out"                 |
+| 4         | pass   | landing.test: "dates the example from the given day" (two days)                       |
+| 5         | pass   | landing.test: "has the four business types, each listing only its own seed templates" |
+| 6         | pass   | landing.spec: "a business type opens by mouse and by keyboard"                        |
+| 7         | pass   | browser: sections in design order, two example labels, legal note                     |
+| 8         | pass   | browser, 375px: no sideways scroll, stages stacked, arrows down                       |
+| 9         | pass   | browser: computed fonts are IBM Plex Sans and IBM Plex Mono                           |
+| 10        | pass   | build retry, route table: `ƒ /` (Dynamic)                                             |
 
 | Security checklist test                             | Result                                              |
 | --------------------------------------------------- | --------------------------------------------------- |
@@ -46,11 +46,27 @@ Notes:
   "Log in" link only, and checks for the starter page by the text "To get started".
 - Criterion 3: proven on `isLoggedIn` with a mocked `auth` that throws. No test
   renders the whole page with a failing session.
-- Criteria 7, 8 and 9: layout, wording and fonts, checked by eye in /ui-test.
-- The arrow added for review finding F1 has no test. /ui-test checks it by eye.
+- Criteria 7 and 9: wording was compared with the prototype's text by script, and
+  fonts were read from the computed styles.
+- Criterion 8: checked in a 375px wide frame inside desktop Chrome, not on a phone.
+- The arrow for review finding F1 shows on each row and turns when a row opens.
+  Safari was not tried.
+- Review nit F11 is visible at 375px: each description wraps under the arrow, not
+  under the business name.
 - Browser tests run on this machine only. CI does not run them.
 - The browser test server log has 3 lines matching "destination stream errored".
   All tests passed. The cause was not investigated.
+
+Browser: 2026-12-05, commit 27c2f88. 3 UI criteria pass, 0 fail, 0 not run.
+
+- Logged out only. The logged-in view was not opened (criterion 2 has a browser
+  test).
+- Console: each load of `/` logged `JWTSessionError`, "no matching decryption
+  secret", from `isLoggedIn`. The page showed as logged out. A leftover cookie
+  signed with another secret is the likely cause, not verified.
+- Failed network requests: none seen on the first tracked load.
+- The Next.js development overlay also warned that 16.4.3 has a known security
+  vulnerability (issue #41).
 
 ## Review
 

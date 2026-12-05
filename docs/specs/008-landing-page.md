@@ -93,11 +93,14 @@ the starter page.
 
 - **Tests (2026-12-05, 6021350):** lint, check, unit (123), all Vitest (189),
   browser (26) and hook (64) pass. `npm run build` failed once and passed on a
-  retry. 7 of 10 criteria pass, and 7, 8 and 9 wait for /ui-test.
+  retry. All 10 criteria
+  pass, 7, 8 and 9 in the browser (27c2f88).
 - **Limits:** the first build run stopped with the Next.js security warning
   (issue #41). Criterion 1 follows only the first "Create an account" and "Log in"
   links. Criterion 3 is proven on the session helper with a fake error, not on the
-  rendered page. The F1 arrow has no test. CI does not run the browser tests.
+  rendered page. The F1 arrow has no
+  test. The 375px check used a frame in desktop Chrome, logged out only. CI does
+  not run the browser tests.
 - **Review:** 2 rounds. 2 findings fixed (F1 and F2), 10 nits declined and no
   issue opened.
 
