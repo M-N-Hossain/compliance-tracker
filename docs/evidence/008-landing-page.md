@@ -63,18 +63,18 @@ Date: 2026-12-05. Commit: 5205b43.
 | Bug      | ran    |
 | Security | ran    |
 
-| #   | Severity | File and line                               | Finding                                                                                  | Source    | Decision      |
-| --- | -------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- | --------- | ------------- |
-| F1  | major    | components/landing/whoItHelps.tsx:12        | The business type rows show no sign that they open: `flex` removes the native triangle   | Spec, Bug | fix           |
-| F2  | nit      | docs/specs/007-design-landing-page.md:128   | "Slices" still says "None yet" although slice 008 builds the design                      | Bug       | fix           |
-| F3  | nit      | test/e2e-test/landing.spec.ts:1             | The opening comment only describes the file                                              | Bug       | declined: nit |
-| F4  | nit      | utils/landing.ts:63                         | The example row "Fire safety inspection" is not a seed template                          | Spec      | declined: nit |
-| F5  | nit      | components/landing/folderVsChecklist.tsx:18 | The made-up file names have no example label of their own                                | Spec      | declined: nit |
-| F6  | nit      | test/util-test/landing.test.ts:27           | Only one badge text is asserted, and no detail text                                      | Spec      | declined: nit |
-| F7  | nit      | test/e2e-test/landing.spec.ts:16            | Only the first account links are followed, and the starter page is checked by one string | Spec      | declined: nit |
-| F8  | nit      | components/landing/howItWorks.tsx:17        | "30 days" is typed into the text instead of coming from `EXPIRING_SOON_DAYS`             | Spec      | declined: nit |
-| F9  | nit      | components/landing/statusBadge.tsx:3        | The status colours repeat the dashboard's                                                | Spec      | declined: nit |
-| F10 | nit      | app/page.tsx:15                             | The expiring example is picked by its position in the list                               | Spec      | declined: nit |
+| #   | Severity | File and line                               | Finding                                                                                  | Source    | Decision        |
+| --- | -------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- | --------- | --------------- |
+| F1  | major    | components/landing/whoItHelps.tsx:12        | The business type rows show no sign that they open: `flex` removes the native triangle   | Spec, Bug | fixed in Step 5 |
+| F2  | nit      | docs/specs/007-design-landing-page.md:128   | "Slices" still says "None yet" although slice 008 builds the design                      | Bug       | fixed in Step 5 |
+| F3  | nit      | test/e2e-test/landing.spec.ts:1             | The opening comment only describes the file                                              | Bug       | declined: nit   |
+| F4  | nit      | utils/landing.ts:63                         | The example row "Fire safety inspection" is not a seed template                          | Spec      | declined: nit   |
+| F5  | nit      | components/landing/folderVsChecklist.tsx:18 | The made-up file names have no example label of their own                                | Spec      | declined: nit   |
+| F6  | nit      | test/util-test/landing.test.ts:27           | Only one badge text is asserted, and no detail text                                      | Spec      | declined: nit   |
+| F7  | nit      | test/e2e-test/landing.spec.ts:16            | Only the first account links are followed, and the starter page is checked by one string | Spec      | declined: nit   |
+| F8  | nit      | components/landing/howItWorks.tsx:17        | "30 days" is typed into the text instead of coming from `EXPIRING_SOON_DAYS`             | Spec      | declined: nit   |
+| F9  | nit      | components/landing/statusBadge.tsx:3        | The status colours repeat the dashboard's                                                | Spec      | declined: nit   |
+| F10 | nit      | app/page.tsx:15                             | The expiring example is picked by its position in the list                               | Spec      | declined: nit   |
 
 The security review found nothing at high or medium severity that met its
 confidence bar. This does not prove the code is safe.

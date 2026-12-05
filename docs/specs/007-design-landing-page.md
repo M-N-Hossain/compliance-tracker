@@ -125,4 +125,4 @@ The build must keep:
 
 ## Slices
 
-None yet. One slice should be enough to build the chosen version.
+- `docs/specs/008-landing-page.md` builds the chosen version.

@@ -1,6 +1,6 @@
 # 008: Landing page on the front page
 
-**Status:** tested
+**Status:** building
 
 **Type:** slice
 
@@ -155,6 +155,15 @@ Full tables and findings: docs/evidence/008-landing-page.md.
   - browser: a business type opens with a click, another with the keyboard, and
     each then shows its certificates (criterion 6)
 - Commit: `feat: add the remaining landing page sections`
+- Done: yes
+
+### Step 5 (review findings F1 and F2): Show that business types open
+
+- Files: `components/landing/whoItHelps.tsx`, `docs/specs/007-design-landing-page.md`,
+  `docs/specs/008-landing-page.md`, `docs/evidence/008-landing-page.md`
+- Tests: no new test, because this is styling and a docs line. The browser test of
+  criterion 6 must still pass, and /ui-test checks the arrow by eye.
+- Commit: `fix: show that the business types can be opened`
 - Done: yes
 
 ### Checked outside the steps
