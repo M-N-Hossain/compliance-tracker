@@ -79,3 +79,22 @@ Date: 2026-12-05. Commit: 5205b43.
 
 The security review found nothing at high or medium severity that met its
 confidence bar. This does not prove the code is safe.
+
+### Round 2
+
+Date: 2026-12-05. Commit: a938090.
+
+| Review   | Result |
+| -------- | ------ |
+| Spec     | ran    |
+| Bug      | ran    |
+| Security | ran    |
+
+| #   | Severity | File and line                        | Finding                                                                                 | Source    | Decision      |
+| --- | -------- | ------------------------------------ | --------------------------------------------------------------------------------------- | --------- | ------------- |
+| F11 | nit      | components/landing/whoItHelps.tsx:17 | On a narrow screen the description will likely wrap under the arrow, not under the name | Spec, Bug | declined: nit |
+| F12 | nit      | docs/specs/008-landing-page.md:101   | The spec's review line still said F1 and F2 were not fixed                              | Spec, Bug | declined: nit |
+
+The security review found nothing at high or medium severity that met its
+confidence bar. This does not prove the code is safe. F12 no longer applies,
+because recording this round rewrote that line.

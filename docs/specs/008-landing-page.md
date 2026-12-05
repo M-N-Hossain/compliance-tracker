@@ -1,6 +1,6 @@
 # 008: Landing page on the front page
 
-**Status:** tested
+**Status:** reviewed
 
 **Type:** slice
 
@@ -98,8 +98,8 @@ the starter page.
   (issue #41). Criterion 1 follows only the first "Create an account" and "Log in"
   links. Criterion 3 is proven on the session helper with a fake error, not on the
   rendered page. The F1 arrow has no test. CI does not run the browser tests.
-- **Review:** 1 round. F1 and F2 are marked fix, none is fixed yet, 8 nits are
-  declined and no issue was opened.
+- **Review:** 2 rounds. 2 findings fixed (F1 and F2), 10 nits declined and no
+  issue opened.
 
 Full tables and findings: docs/evidence/008-landing-page.md.
 
