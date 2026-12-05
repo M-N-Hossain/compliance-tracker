@@ -5,7 +5,7 @@ The spec keeps the plan and a short result. This file keeps the proof.
 
 ## Evidence
 
-Date: 2026-12-05. Commit: 50acf3d.
+Date: 2026-12-05. Commit: 6021350.
 
 | Check                                            | Result                                        |
 | ------------------------------------------------ | --------------------------------------------- |
@@ -47,6 +47,7 @@ Notes:
 - Criterion 3: proven on `isLoggedIn` with a mocked `auth` that throws. No test
   renders the whole page with a failing session.
 - Criteria 7, 8 and 9: layout, wording and fonts, checked by eye in /ui-test.
+- The arrow added for review finding F1 has no test. /ui-test checks it by eye.
 - Browser tests run on this machine only. CI does not run them.
 - The browser test server log has 3 lines matching "destination stream errored".
   All tests passed. The cause was not investigated.

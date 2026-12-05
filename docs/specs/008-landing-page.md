@@ -1,6 +1,6 @@
 # 008: Landing page on the front page
 
-**Status:** building
+**Status:** tested
 
 **Type:** slice
 
@@ -91,13 +91,13 @@ the starter page.
 
 ## Evidence and review
 
-- **Tests (2026-12-05, 50acf3d):** lint, check, unit (123), all Vitest (189),
+- **Tests (2026-12-05, 6021350):** lint, check, unit (123), all Vitest (189),
   browser (26) and hook (64) pass. `npm run build` failed once and passed on a
   retry. 7 of 10 criteria pass, and 7, 8 and 9 wait for /ui-test.
 - **Limits:** the first build run stopped with the Next.js security warning
   (issue #41). Criterion 1 follows only the first "Create an account" and "Log in"
   links. Criterion 3 is proven on the session helper with a fake error, not on the
-  rendered page. CI does not run the browser tests.
+  rendered page. The F1 arrow has no test. CI does not run the browser tests.
 - **Review:** 1 round. F1 and F2 are marked fix, none is fixed yet, 8 nits are
   declined and no issue was opened.
 
