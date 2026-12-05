@@ -118,6 +118,7 @@ Not run yet. Full tables and findings: docs/evidence/008-landing-page.md.
     that belongs to Next.js is still passed on (criterion 3 and the security
     checklist's auth line)
 - Commit: `feat: treat an unreadable session as logged out`
+- Done: yes
 
 ### Step 3: Replace the starter page with the top of the new one
 
