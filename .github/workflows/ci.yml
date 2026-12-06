@@ -1,5 +1,5 @@
 # Name shown in the "Actions" tab on GitHub
-name: CI
+name: CI/CD
 
 # When to run: on every push to the main branch, and on every pull request
 on:
