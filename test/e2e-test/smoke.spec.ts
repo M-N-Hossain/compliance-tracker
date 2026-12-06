@@ -27,7 +27,10 @@ test("a new user can register, log in and reach the dashboard", async ({ page })
 
   // Sign out, so that the login form below is really tested.
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/$/);
+  // A logged-in visitor would see "Go to dashboard" here, so this proves the session ended.
+  await expect(page.getByRole("link", { name: "Log in" }).first()).toBeVisible();
+  await page.goto("/login");
 
   // Log in. With no company yet, the dashboard sends the user back to setup.
   await page.getByLabel("Email").fill(email);

@@ -6,7 +6,7 @@ if (!apiKey) throw new Error("Missing environment variable: GEMINI_API_KEY");
 const ai = new GoogleGenAI({ apiKey });
 
 export const MODELS = {
-  classify: "gemini-3.8-flash", // 20/day: few calls, needs judgment
+  classify: "gemini-3.5-flash-lite", // 500/day: the 20/day quota of the bigger model ran out while testing
   extract: "gemini-3.5-flash-lite", // 500/day: one call per upload
 } as const;
 

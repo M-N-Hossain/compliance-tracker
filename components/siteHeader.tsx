@@ -4,18 +4,17 @@ import { signOut } from "@/auth";
 import NavLink from "./navLink";
 
 type Props = {
-  homeHref: string;
   links: { href: string; label: string }[];
 };
 
-export default function SiteHeader({ homeHref, links }: Props) {
+export default function SiteHeader({ links }: Props) {
   return (
     <header className="border-line border-b bg-white">
       <nav
         aria-label="Main"
         className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6"
       >
-        <Link href={homeHref} className="text-ink text-[17px] font-semibold">
+        <Link href="/" className="text-ink text-[17px] font-semibold">
           Compliance Tracker
         </Link>
 
@@ -27,16 +26,16 @@ export default function SiteHeader({ homeHref, links }: Props) {
           ))}
 
           {/* Server Action: the form posts to a server function Next.js creates.
-              signOut clears the auth cookie, then redirects to /login. */}
+              signOut clears the auth cookie, then redirects to the landing page. */}
           <form
             action={async () => {
               "use server";
-              await signOut({ redirectTo: "/login" });
+              await signOut({ redirectTo: "/" });
             }}
           >
             <button
               type="submit"
-              className="border-line text-body hover:bg-canvas ml-2 rounded-md border px-3.5 py-2.5"
+              className="border-line text-body hover:bg-canvas ml-2 rounded-md border bg-white px-3.5 py-2.5"
             >
               Sign out
             </button>

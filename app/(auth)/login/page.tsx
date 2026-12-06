@@ -56,7 +56,7 @@ export default function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border px-3 font-normal"
+          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
         />
       </label>
 
@@ -68,7 +68,7 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border px-3 font-normal"
+          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
         />
       </label>
 
