@@ -1,6 +1,6 @@
 # 009: Auth redesign, email verification and landing navigation
 
-**Status:** building
+**Status:** tested
 
 **Type:** slice
 
@@ -79,6 +79,23 @@ hand together (an exception for this task, normally each would be its own slice)
 - IP rate limiting (issue #9).
 - Re-skinning the dashboard, documents and admin pages.
 - A custom domain or a sender-address setup for Resend (the developer does this in their account).
+
+## Evidence and review
+
+- **Tests (2026-12-06):** `npm run check`, all Vitest (230, including 82 database tests) and
+  browser (30) pass, and the hook test (64) passes. The migration has no drift against
+  `schema.prisma` (`prisma migrate diff`).
+- **Criteria:** 1 to 7 and 10 by `test/api-test/verify-email.db.test.ts` and
+  `test/util-test/otp.test.ts`, 1, 2, 5 and 6 also in the browser (`verify-email.spec.ts`,
+  `smoke.spec.ts`). 8 by `landing.spec.ts` and `landing.test.ts`. 9 by eye in the browser
+  (login was not opened, sign-up, verify, company setup and the landing page were).
+  Criterion 7 (users from before this change) rests on the migration's `UPDATE` and was not run
+  against old data.
+- **Limits:** no real email was sent: Resend is not set up yet, so the dev fallback (code printed
+  in the terminal) is what ran. The migration is not yet applied to the development database.
+  A user who typed a wrong email address has no way to change it yet. `/review-changes` and CI
+  have not run. The grey block over the code boxes in browser screenshots is the screenshot
+  tool hiding one-time-code fields, not the page.
 
 ## Steps
 

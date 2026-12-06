@@ -23,7 +23,8 @@ test("a logged-in user gets a way to the dashboard instead", async ({ page }) =>
   await page.getByLabel("Email").fill(`landing-${Date.now()}@example.test`);
   await page.getByLabel("Password").fill("fake-landing-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/company\/setup/);
+  // A new user is sent to the email check first. Logged in is logged in, verified or not.
+  await expect(page).toHaveURL(/\/verify-email/);
 
   await page.goto("/");
   const toDashboard = page.getByRole("link", { name: "Go to dashboard" });

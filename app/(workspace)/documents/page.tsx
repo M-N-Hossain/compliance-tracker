@@ -10,6 +10,7 @@ import ConfirmForm from "@/components/confirmForm";
 export default async function DocumentsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (!user.emailVerifiedAt) redirect("/verify-email");
 
   const company = user.company;
   if (!company || !company.category) redirect("/company/setup");

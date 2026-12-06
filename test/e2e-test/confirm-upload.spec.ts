@@ -2,6 +2,7 @@
 // Only POST /api/documents is answered in the browser, so Gemini and R2 are never called.
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { markEmailVerified } from "../support/e2e-email";
 import { Pool } from "pg";
 import { parse } from "dotenv";
 import { assertTestDatabaseUrl } from "../support/database-guard";
@@ -41,6 +42,9 @@ async function setUpCompany(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("fake-confirm-password");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await markEmailVerified(email);
+  await page.goto("/company/setup");
   await expect(page).toHaveURL(/\/company\/setup/);
 
   await page.getByLabel("Company name").fill("Confirm Test Company");

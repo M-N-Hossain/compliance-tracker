@@ -25,6 +25,7 @@ const URGENCY: Record<ComplianceStatus, number> = {
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (!user.emailVerifiedAt) redirect("/verify-email");
   const company = user.company;
   if (!company || !company.category) redirect("/company/setup");
 

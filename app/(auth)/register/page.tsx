@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import SignupSteps from "@/components/auth/signupSteps";
 import { authStyles as ui } from "@/components/auth/styles";
 import { SERVER_ERROR_MESSAGE } from "@/utils/authMessages";
 
@@ -36,7 +37,7 @@ export default function RegisterPage() {
       return;
     }
 
-    // sign in with the same credentials, so the user goes straight to step 2.
+    // sign in with the same credentials, so the user goes straight to step 2 (the email code).
     const result = await signIn("credentials", { email, password, redirect: false });
     if (result?.error) {
       setError(ACCOUNT_CREATED_MESSAGE);
@@ -44,15 +45,18 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/company/setup");
+    router.push("/verify-email");
   }
 
   return (
     <form onSubmit={handleSubmit} className={ui.form}>
+      <SignupSteps current={1} />
       <div>
-        <p className={ui.eyebrow}>Step 1 of 2</p>
+        <p className={ui.eyebrow}>Step 1 of 3</p>
         <h1 className={ui.heading}>Create an account</h1>
-        <p className={ui.lead}>Then tell us about your company, and we build your checklist.</p>
+        <p className={ui.lead}>
+          Next we check your email, then you tell us about your company and we build your checklist.
+        </p>
       </div>
 
       {error && (

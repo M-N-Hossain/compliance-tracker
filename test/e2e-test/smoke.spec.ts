@@ -1,6 +1,7 @@
 // Drives the real app in a real browser: register, log in, set up a company, see the dashboard.
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { plantCode } from "../support/e2e-email";
 import { Pool } from "pg";
 import { parse } from "dotenv";
 import { assertTestDatabaseUrl } from "../support/database-guard";
@@ -18,11 +19,17 @@ test("a new user can register, log in and reach the dashboard", async ({ page })
     }),
   );
 
-  // Register. This logs the user in and moves on to company setup.
+  // Register. This logs the user in and moves on to the email check.
   await page.goto("/register");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+
+  // The emailed code cannot be read (only its hash is stored), so a known one replaces it.
+  await plantCode(email, "123456");
+  await page.getByLabel("6 digit code").fill("123456");
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page).toHaveURL(/\/company\/setup/);
 
   // Sign out, so that the login form below is really tested.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import SignupSteps from "@/components/auth/signupSteps";
 import { authStyles as ui } from "@/components/auth/styles";
 import { formatCategory } from "@/utils/category";
 
@@ -95,8 +96,9 @@ export function CompanySetupForm() {
       }
       className={ui.form}
     >
+      <SignupSteps current={3} />
       <div>
-        <p className={ui.eyebrow}>Step 2 of 2</p>
+        <p className={ui.eyebrow}>Step 3 of 3</p>
         <h1 className={ui.heading}>Set up your company</h1>
         <p className={ui.lead}>
           Your business type decides which certificates go on your checklist.

@@ -10,6 +10,8 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { requirementTemplate: { findMany: vi.fn() } },
 }));
+// The verified-email check has its own tests. Here the user always passes it.
+vi.mock("@/lib/otp", () => ({ isEmailVerified: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/gemini", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/gemini")>()),
   generateWithRetry: vi.fn(),

@@ -3,6 +3,7 @@
 // Saving uses the real /api/company route and the real test database.
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { markEmailVerified } from "../support/e2e-email";
 
 const FALLBACK_MESSAGE =
   "The AI suggestion is not available right now. Choose your business type yourself.";
@@ -17,6 +18,9 @@ async function registerAndOpenSetup(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("fake-fallback-password");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await markEmailVerified(email);
+  await page.goto("/company/setup");
   await expect(page).toHaveURL(/\/company\/setup/);
   await page.getByLabel("Company name").fill("Fallback Test Company");
   await page.getByLabel("What does your company do?").fill(DESCRIPTION);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { issueOtp } from "@/lib/otp";
 import { prisma } from "@/lib/prisma";
 import { SERVER_ERROR_MESSAGE } from "@/utils/authMessages";
 
@@ -27,6 +28,15 @@ export async function POST(request: Request) {
     const user = await prisma.user.create({
       data: { email, passwordHash },
     });
+
+    // A failed email must not undo the sign-up: the account exists, and the verify page has a
+    // "send a new code" button. Log only name and code, as below.
+    try {
+      await issueOtp(user.id, user.email);
+    } catch (error) {
+      const { name, code } = (error ?? {}) as { name?: string; code?: string };
+      console.error("The first verification email failed:", name, code);
+    }
 
     return NextResponse.json({ id: user.id, email: user.email });
   } catch (error) {
