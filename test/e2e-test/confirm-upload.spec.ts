@@ -499,3 +499,29 @@ test.describe("deleting a document", () => {
     expect(await rowExists(id)).toBe(true);
   });
 });
+
+test.describe("the documents filter chips", () => {
+  test("show the counts and narrow the list", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    // One document nobody has confirmed, and one confirmed with a date far away.
+    await createDocument(companyId);
+    const confirmed = await createDocument(companyId);
+    await pool.query(
+      'UPDATE "Document" SET "extractedType" = $2, "requirementTemplateId" = $3, "expiryDate" = $4 WHERE id = $1',
+      [confirmed, "Far Away Certificate", await itemId(), "2099-01-01"],
+    );
+    await page.goto("/documents");
+
+    const chips = page.getByRole("navigation", { name: "Filter documents" });
+    await expect(chips.getByRole("link", { name: "All 2" })).toBeVisible();
+    await expect(chips.getByRole("link", { name: "Not confirmed 1" })).toBeVisible();
+    await expect(chips.getByRole("link", { name: "Expiring or expired 0" })).toBeVisible();
+
+    await chips.getByRole("link", { name: "Not confirmed 1" }).click();
+    await expect(page.getByText("Not confirmed yet")).toBeVisible();
+    await expect(page.getByText("Far Away Certificate")).toHaveCount(0);
+
+    await chips.getByRole("link", { name: "Expiring or expired 0" }).click();
+    await expect(page.getByText("No documents match this filter.")).toBeVisible();
+  });
+});

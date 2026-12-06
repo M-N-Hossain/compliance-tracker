@@ -154,7 +154,7 @@ export default function ConfirmForm({
               type="button"
               onClick={() => setOpen(true)}
               aria-label={`Edit: ${label}`}
-              className="text-brand hover:text-brand-dark min-h-11 text-sm font-medium"
+              className="border-field text-body hover:bg-canvas min-h-9 rounded-md border px-3.5 text-[13px] font-semibold"
             >
               Edit
             </button>
@@ -249,7 +249,7 @@ export default function ConfirmForm({
             <button
               type="submit"
               disabled={!canSave}
-              className={`min-h-11 rounded-lg px-4 text-sm ${
+              className={`min-h-9 rounded-md px-3.5 text-[13px] ${
                 canSave
                   ? "bg-brand hover:bg-brand-dark font-medium text-white"
                   : "border-line bg-canvas text-muted border"
@@ -264,7 +264,7 @@ export default function ConfirmForm({
                 type="button"
                 onClick={handleCancel}
                 disabled={deleting}
-                className="text-muted hover:text-ink min-h-11 px-2 text-sm"
+                className="text-muted hover:text-ink min-h-9 px-2.5 text-[13px]"
               >
                 Cancel
               </button>
@@ -276,7 +276,7 @@ export default function ConfirmForm({
               onClick={() => setConfirmingDelete(true)}
               disabled={saving || deleting || confirmingDelete}
               aria-label={`Delete: ${label}`}
-              className="border-bad text-bad hover:bg-bad-soft min-h-11 rounded-lg border px-4 text-sm font-medium disabled:opacity-50"
+              className="text-bad hover:bg-bad-soft min-h-9 rounded-md border border-[#d9a6a1] bg-white px-3.5 text-[13px] font-medium disabled:opacity-50"
             >
               Delete
             </button>
