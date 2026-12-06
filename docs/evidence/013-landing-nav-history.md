@@ -25,6 +25,20 @@ Date: 2026-12-06. Commit: 30c965b.
 | 6         | pass   | landing.spec.ts: "a link with a section in the address opens at that section"                                                                            |
 | 7         | pass   | landing.spec.ts: "Tab goes on from the section after a click, not from the top of the page"                                                              |
 
+Browser: 2026-12-06, commit 8d30051. 6 UI criteria pass, 0 fail, 1 not run (criterion 3).
+
+| Criterion | Browser result | What I saw                                                                                                                                                            |
+| --------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1         | pass           | Three header clicks left history.length at 3. One Back went to /login.                                                                                                |
+| 2         | pass           | URL showed #stages, #who-its-for, #ai-control. The section was on screen and had focus.                                                                               |
+| 3         | not run        | The browser window would not go below 1536 px wide, so the phone menu never showed. The Playwright test covers it.                                                    |
+| 4         | pass           | From scroll 2000, the logo set #top, scrolled to 0 and history.length stayed 3.                                                                                       |
+| 5         | pass           | Ctrl+click on "How it works" opened a new tab at #how-it-works. The first tab kept its URL and history. Middle click was not tried, as the tool has no middle button. |
+| 6         | pass           | /#stages opened with the Stages section on screen.                                                                                                                    |
+| 7         | pass           | After a click on "Who it's for", Tab focused the first summary inside that section.                                                                                   |
+
+Console errors: none. Network requests: the tool recorded none, so that is not proof of no failures.
+
 Security checklist: it requires no tests. Every item is "Not applicable" with its reason, because
 no route, data, file or paid call changes.
 
