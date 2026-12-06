@@ -94,6 +94,7 @@ this problem, and Back is the one control people expect to work.
   - after a click, Tab moves to the next control inside that section, not the top of the page
     (criterion 7)
 - Commit: `test: one Back click leaves the landing page after section links`
+- Done: yes
 
 ### Criteria to steps
 
