@@ -108,3 +108,25 @@ export const NAV_SECTIONS = [
   { id: "how-it-works", label: "How it works" },
   { id: "ai-control", label: "AI" },
 ] as const;
+
+// True for the one kind of click a section link may take over: a plain left click.
+// Anything else is the browser's own business. Ctrl or Cmd click opens a new tab, Shift opens a
+// new window, Alt downloads, and a middle click opens a new tab too. Taking those over would break
+// what people expect from a link.
+export function isPlainLeftClick(click: {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  defaultPrevented: boolean;
+}): boolean {
+  return (
+    click.button === 0 &&
+    !click.ctrlKey &&
+    !click.metaKey &&
+    !click.shiftKey &&
+    !click.altKey &&
+    !click.defaultPrevented
+  );
+}
