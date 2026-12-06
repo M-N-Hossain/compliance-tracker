@@ -45,9 +45,9 @@ export async function issueOtp(
   const data = {
     codeHash: hashCode(code, userId, authSecret()),
     expiresAt: new Date(now.getTime() + OTP_TTL_MS),
-    // Wrong tries carry over to the new code while the old one is alive. Resetting them is what
-    // would let someone keep guessing by asking for a fresh code again and again.
-    attempts: alive ? existing.attempts : 0,
+    // Wrong tries carry over to the new code while the old one is alive (the final write leaves
+    // them alone then). Resetting them would let someone keep guessing by asking for new codes.
+    attempts: 0,
     sentAt: now,
   };
 
@@ -91,7 +91,19 @@ export async function issueOtp(
   }
 
   // Only now does the new code replace the old one, because only now is it on its way.
-  if (existing) await prisma.emailOtp.update({ where: { userId }, data });
+  if (existing) {
+    // updateMany, not update: the user may have typed the old code while the email was sent. That
+    // deletes the row, and then there is nothing to replace, which is fine and not an error.
+    await prisma.emailOtp.updateMany({
+      where: { userId },
+      // While the old code is alive the tries are left out of this write. Guesses made while the
+      // email was on its way are already counted, and writing back the count read before the send
+      // would erase them.
+      data: alive
+        ? { codeHash: data.codeHash, expiresAt: data.expiresAt, sentAt: data.sentAt }
+        : data,
+    });
+  }
   return { ok: true };
 }
 

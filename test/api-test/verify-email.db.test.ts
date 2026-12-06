@@ -259,6 +259,33 @@ describe("POST /api/verify-email/resend", () => {
     expect(row.attempts).toBe(3);
   });
 
+  // The email takes a moment to send. A guess made in that moment must still be counted.
+  it("keeps a wrong guess made while the email is being sent", async () => {
+    await plantCode("123456");
+    sendEmailMock.mockImplementationOnce(async () => {
+      expect((await postCode("000000")).status).toBe(400);
+    });
+
+    expect((await resend()).status).toBe(200);
+
+    const row = await prisma.emailOtp.findUniqueOrThrow({ where: { userId } });
+    expect(row.attempts).toBe(1);
+  });
+
+  // The user can type the old code from the first email while the new one is being sent.
+  it("answers 200, not 500, when the user is verified while the email is being sent", async () => {
+    await plantCode("123456");
+    sendEmailMock.mockImplementationOnce(async () => {
+      expect((await postCode("123456")).status).toBe(200);
+    });
+
+    expect((await resend()).status).toBe(200);
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    expect(user.emailVerifiedAt).not.toBeNull();
+    expect(await prisma.emailOtp.findUnique({ where: { userId } })).toBeNull();
+  });
+
   it("refuses a new code while the user is locked out, and says how long to wait", async () => {
     await plantCode("123456", { attempts: MAX_ATTEMPTS });
     const res = await resend();
