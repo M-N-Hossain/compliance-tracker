@@ -12,7 +12,8 @@ export default function FolderVsChecklist({ rows }: { rows: ExampleRow[] }) {
   return (
     <section
       id="why-it-matters"
-      className="mx-auto grid max-w-5xl scroll-mt-20 gap-4 px-6 py-20 md:grid-cols-2"
+      tabIndex={-1}
+      className="mx-auto grid max-w-5xl scroll-mt-20 gap-4 px-6 py-20 focus:outline-none md:grid-cols-2"
     >
       <div className="border-field rounded-2xl border border-dashed p-6">
         <h2 className="text-2xl font-semibold">A folder of files</h2>

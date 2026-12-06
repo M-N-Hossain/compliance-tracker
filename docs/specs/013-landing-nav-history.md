@@ -80,6 +80,7 @@ this problem, and Back is the one control people expect to work.
 - Tests: none new in this step. The existing landing browser and unit tests must still pass, and
   step 3 proves the criteria
 - Commit: `fix: section links replace the history entry instead of adding one`
+- Done: yes
 
 ### Step 3: Prove it in the browser
 

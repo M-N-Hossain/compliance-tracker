@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NAV_SECTIONS } from "@/utils/landing";
 import MobileMenu from "./mobileMenu";
+import SectionLink from "./sectionLink";
 
 export default function LandingHeader({ loggedIn }: { loggedIn: boolean }) {
   return (
@@ -11,19 +12,19 @@ export default function LandingHeader({ loggedIn }: { loggedIn: boolean }) {
         aria-label="Main"
         className="relative mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-3 px-6"
       >
-        <a href="#top" className="text-[17px] font-semibold">
+        <SectionLink id="top" className="text-[17px] font-semibold">
           Compliance Tracker
-        </a>
+        </SectionLink>
 
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_SECTIONS.map(({ id, label }) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
+              <SectionLink
+                id={id}
                 className="text-body hover:text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-md px-3"
               >
                 {label}
-              </a>
+              </SectionLink>
             </li>
           ))}
         </ul>
