@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { authStyles as ui } from "@/components/auth/styles";
 import { SERVER_ERROR_MESSAGE } from "@/utils/authMessages";
 
 const ACCOUNT_CREATED_MESSAGE =
@@ -47,25 +48,20 @@ export default function RegisterPage() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="border-line flex w-full max-w-105 flex-col gap-4 rounded-xl border bg-white p-8"
-    >
+    <form onSubmit={handleSubmit} className={ui.form}>
       <div>
-        <p className="text-muted font-mono text-xs tracking-wider uppercase">Step 1 of 2</p>
-        <h1 className="text-[26px] font-semibold">Create an account</h1>
-        <p className="text-muted mt-1.5">
-          Then tell us about your company, and we build your checklist.
-        </p>
+        <p className={ui.eyebrow}>Step 1 of 2</p>
+        <h1 className={ui.heading}>Create an account</h1>
+        <p className={ui.lead}>Then tell us about your company, and we build your checklist.</p>
       </div>
 
       {error && (
-        <p role="alert" className="bg-bad-soft text-bad rounded-lg px-3 py-2.5 text-sm">
+        <p role="alert" className={ui.error}>
           {error}
         </p>
       )}
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         Email
         <input
           type="email"
@@ -73,11 +69,11 @@ export default function RegisterPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
+          className={ui.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         Password
         <input
           type="password"
@@ -86,22 +82,18 @@ export default function RegisterPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
+          className={ui.field}
         />
-        <span className="text-muted text-sm font-normal">At least 8 characters</span>
+        <span className={ui.hint}>At least 8 characters</span>
       </label>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="bg-brand hover:bg-brand-dark min-h-11 rounded-lg font-medium text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={loading} className={ui.primary}>
         {loading ? "Creating account..." : "Create account"}
       </button>
 
-      <p className="text-muted text-center text-sm">
+      <p className={ui.footer}>
         Already have an account?{" "}
-        <Link href="/login" className="text-brand hover:text-brand-dark font-medium">
+        <Link href="/login" className={ui.link}>
           Log in
         </Link>
       </p>
