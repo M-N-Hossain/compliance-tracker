@@ -1,5 +1,5 @@
 # Name shown in the "Actions" tab on GitHub
-name: CI
+name: CI/CD
 
 # When to run: on every push to the main branch, and on every pull request
 on:
@@ -103,6 +103,11 @@ jobs:
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
     steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
       # persist-credentials false: do not leave the token inside .git/config for later steps.
       - uses: actions/checkout@v4
         with:
