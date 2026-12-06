@@ -136,7 +136,7 @@ export default async function DashboardPage() {
           </div>
 
           {/* Plain numbers and a bar: the meaning is in the text, the bar only shows it. */}
-          <div className="flex-[0_1_300px] rounded-2xl border border-white/20 bg-white/10 px-6 py-5">
+          <div className="flex-[0_1_400px] rounded-2xl border border-white/20 bg-white/10 px-6 py-5">
             <p className="text-brand-soft text-sm">Checklist covered</p>
             <p className="mt-1 text-5xl leading-none font-bold">
               {covered}
