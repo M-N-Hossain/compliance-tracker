@@ -23,8 +23,8 @@ split by spec. Finding numbers are shared across the four evidence files.
 | Bug      | ran (medium), nothing set aside                                                  |
 | Security | ran by reading the new auth, OTP, email and delete code, not by a separate agent |
 
-| #   | Severity | File and line                   | Finding                                                                                  | Source | Decision |
-| --- | -------- | ------------------------------- | ---------------------------------------------------------------------------------------- | ------ | -------- |
-| F9  | minor    | app/api/documents/[id]/route.ts | No test covers the branch where the R2 delete succeeds and the database step then fails. | Spec   | open     |
+| #   | Severity | File and line                   | Finding                                                                                  | Source | Decision         |
+| --- | -------- | ------------------------------- | ---------------------------------------------------------------------------------------- | ------ | ---------------- |
+| F9  | minor    | app/api/documents/[id]/route.ts | No test covers the branch where the R2 delete succeeds and the database step then fails. | Spec   | fixed in 0b53be1 |
 
 Round 2 has not run. The developer asked for every finding to be fixed in one go, so the fixes did not go through /build and /test steps. Tests after the fixes: 270 Vitest and 39 browser tests pass, `npm run check` is clean.
