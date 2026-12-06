@@ -12,7 +12,7 @@ export default function SiteHeader({ links }: Props) {
     <header className="bg-brand text-white">
       <nav
         aria-label="Main"
-        className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6"
+        className="flex min-h-16 flex-wrap items-center justify-between gap-3 px-6 md:px-12"
       >
         <Link href="/" className="text-[17px] font-semibold">
           Compliance Tracker

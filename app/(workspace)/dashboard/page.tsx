@@ -105,7 +105,7 @@ export default async function DashboardPage() {
     <>
       {/* Hero: the header's green continues here, like the left panel of the login page. */}
       <section className="bg-brand pt-5 pb-24 text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-8 px-6">
+        <div className="flex flex-wrap items-center justify-between gap-8 px-6 md:px-12">
           <div className="flex-[1_1_420px]">
             <p className="text-brand-line font-mono text-xs tracking-wider uppercase">
               {formatCategory(company.category)}

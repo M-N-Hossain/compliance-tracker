@@ -101,7 +101,7 @@ export default async function DocumentsPage({
     <>
       {/* The header's green continues into the hero, like the login page's left panel. */}
       <section className="bg-brand pt-3 pb-20 text-white">
-        <div className="mx-auto max-w-5xl px-6">
+        <div className="px-6 md:px-12">
           <h1 className="text-3xl font-semibold">Documents</h1>
           <p className="text-brand-soft mt-2 max-w-xl">
             Upload a certificate, then check the details and confirm them. Nothing counts until you
