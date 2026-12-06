@@ -96,6 +96,13 @@ this problem, and Back is the one control people expect to work.
 - Commit: `test: one Back click leaves the landing page after section links`
 - Done: yes
 
+### Step 4 (review F2: criterion 5 had no browser test on the real link)
+
+- Files: `test/e2e-test/landing.spec.ts`
+- Tests: browser: a Ctrl+click and a middle click on a header link leave this page's URL and
+  scroll position as they were, and the browser opens the link in a new page (criterion 5)
+- Commit: `test: a Ctrl or middle click on a section link leaves this page alone`
+
 ### Criteria to steps
 
 | Criterion | Step |
@@ -104,7 +111,7 @@ this problem, and Back is the one control people expect to work.
 | 2         | 3    |
 | 3         | 3    |
 | 4         | 3    |
-| 5         | 1    |
+| 5         | 1, 4 |
 | 6         | 3    |
 | 7         | 3    |
 
@@ -115,5 +122,6 @@ this problem, and Back is the one control people expect to work.
 - **Limits:** criterion 5 is proven only for the decision function. A real Ctrl+click opened a new tab
   without moving the page. Criteria 2 and 6 also passed on the
   old links, so they only guard against a regression. /ui-test ran on 2026-12-06 (commit 8d30051): 6 of 7 criteria pass in the browser. Criterion 3 (phone menu) was not run because the window would not get narrow, and the middle click was not tried.
-- **Review:** not run yet.
+- **Review:** round 1 ran on 2026-12-06 (commit e3b261e): 10 findings. 1 to fix (F2, Step 4),
+  1 sent to issue #51, 8 declined.
 - Details: docs/evidence/013-landing-nav-history.md.
