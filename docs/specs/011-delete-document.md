@@ -52,3 +52,4 @@ to the document's edit form. It removes the PDF from Cloudflare R2 and the recor
   reach R2 in tests. The real route is proven against a fake R2, not the real bucket, so no file was
   deleted from Cloudflare by a test. If R2 succeeds and the database step then fails, the user sees
   an error and a retry finishes the job. The order of the buttons was also checked in a screenshot.
+- **Review (2026-12-06):** round 1 of /review-changes ran on the whole branch (specs 009 to 012 together): 21 findings, 18 fixed in 0b53be1, 3 declined, none sent to an issue. Round 2 has not run, so the status stays `tested`. Details: docs/evidence/011-delete-document.md.

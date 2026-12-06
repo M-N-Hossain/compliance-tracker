@@ -44,3 +44,4 @@ and how far along they are. The design was picked from option A of a clickable p
   covers the chip counts and filtering. Screenshots of both pages were compared with the design.
 - **Limits:** the 3-item attention list and "Valid" pill are new wording, not in the old tests.
   The exact pill and hero look is judged by eye, not by a test.
+- **Review (2026-12-06):** round 1 of /review-changes ran on the whole branch (specs 009 to 012 together): 21 findings, 18 fixed in 0b53be1, 3 declined, none sent to an issue. Round 2 has not run, so the status stays `tested`. Details: docs/evidence/012-dashboard-documents-redesign.md.

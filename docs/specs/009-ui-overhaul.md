@@ -123,3 +123,4 @@ hand together (an exception for this task, normally each would be its own slice)
 - Tests: unit (code, hash, expiry rules), API with database (criteria 2 to 7 and 10),
   browser (sign-up through the dashboard)
 - Commit: `feat: verify the email with a 6 digit code before company setup`
+- **Review (2026-12-06):** round 1 of /review-changes ran on the whole branch (specs 009 to 012 together): 21 findings, 18 fixed in 0b53be1, 3 declined, none sent to an issue. Round 2 has not run, so the status stays `tested`. Details: docs/evidence/009-ui-overhaul.md.
