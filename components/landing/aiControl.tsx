@@ -15,7 +15,7 @@ const PROMISES = [
 
 export default function AiControl() {
   return (
-    <section className="bg-brand-dark text-white">
+    <section id="ai-control" className="bg-brand-dark scroll-mt-20 text-white">
       <div className="mx-auto max-w-5xl px-6 py-16">
         <h2 className="text-3xl font-semibold">AI you stay in control of</h2>
         <ul className="mt-8 grid gap-6 md:grid-cols-3">

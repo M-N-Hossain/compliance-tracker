@@ -55,3 +55,28 @@ test.afterEach(() => {
   const blocked = existsSync(log) ? readFileSync(log, "utf8").trim() : "";
   expect(blocked, "the app's server tried to reach the network").toBe("");
 });
+
+test("a header link scrolls to its section, and the phone menu closes after a click", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "How it works" })
+    .click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeInViewport();
+
+  // On a phone the links wait behind the menu button.
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "AI" }),
+  ).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Who it's for" }).click();
+  await expect(page).toHaveURL(/#who-its-for$/);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+});

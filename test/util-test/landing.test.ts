@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BUSINESS_TYPES, exampleRows } from "@/utils/landing";
+import { BUSINESS_TYPES, exampleRows, NAV_SECTIONS } from "@/utils/landing";
 import { getStatus } from "@/utils/status";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -54,5 +54,37 @@ describe("BUSINESS_TYPES", () => {
         expect(templates).toContain(`${type.category}|${item}`);
       }
     }
+  });
+});
+
+describe("NAV_SECTIONS", () => {
+  const source = [
+    "app/page.tsx",
+    ...[
+      "certificateStages",
+      "folderVsChecklist",
+      "whoItHelps",
+      "howItWorks",
+      "aiControl",
+      "closingCall",
+    ].map((name) => `components/landing/${name}.tsx`),
+  ]
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+
+  it("has a section with the same id on the page for every header link", () => {
+    for (const { id } of NAV_SECTIONS) {
+      expect(source, id).toContain(`id="${id}"`);
+    }
+  });
+
+  it("has a unique id for every link", () => {
+    const ids = NAV_SECTIONS.map((section) => section.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("has the top and closing targets that the brand link and the page end use", () => {
+    expect(source).toContain('id="top"');
+    expect(source).toContain('id="get-started"');
   });
 });

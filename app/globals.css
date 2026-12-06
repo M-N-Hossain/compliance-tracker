@@ -72,3 +72,11 @@ body {
     cursor: not-allowed;
   }
 }
+
+/* Smooth scrolling for the landing page only, and not for people who asked their system
+   for less motion. The marker is on the landing page's own wrapper. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-smooth-scroll]) {
+    scroll-behavior: smooth;
+  }
+}

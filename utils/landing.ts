@@ -87,3 +87,13 @@ export function exampleRows(now: Date): ExampleRow[] {
     return { name, expiryDate, status, detail, badge };
   });
 }
+
+// The header links, in page order. Each id is on a section of the landing page.
+// get-started has an id too, but no link: the Log in button already leads there.
+export const NAV_SECTIONS = [
+  { id: "stages", label: "Stages" },
+  { id: "why-it-matters", label: "Why it matters" },
+  { id: "who-its-for", label: "Who it's for" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "ai-control", label: "AI" },
+] as const;
