@@ -55,6 +55,11 @@ model RequirementTemplate {
   category      String
   name          String
   renewalPeriod String
+  // The Danish body behind the rule, and its official page. Null on items an admin added.
+  authority     String?
+  sourceUrl     String?
+  // Set on an old item that has documents, so it is hidden from new checklists but not deleted.
+  retiredAt     DateTime?
   documents     Document[]
 
   @@unique([category, name])

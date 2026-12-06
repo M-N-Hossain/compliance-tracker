@@ -11,7 +11,7 @@ import { assertTestDatabaseUrl } from "../support/database-guard";
 test.use({ timezoneId: "Pacific/Honolulu" });
 
 // This item comes from the seed data, and every checklist includes it.
-const ITEM_NAME = "GDPR data processing policy";
+const ITEM_NAME = "Record of processing activities (GDPR Article 30)";
 const CARD = "Confirm the uploaded document";
 const NEW_ROW = "Confirm Unnamed document";
 

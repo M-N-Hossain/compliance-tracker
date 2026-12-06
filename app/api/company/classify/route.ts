@@ -27,7 +27,8 @@ export async function POST(request: Request) {
 
   const rows = await prisma.requirementTemplate.findMany({
     // "general" is not a kind of business, so Gemini must never pick it.
-    where: { category: { not: GENERAL_CATEGORY } },
+    // Retired rows do not count: a category with only retired items would give an empty checklist.
+    where: { category: { not: GENERAL_CATEGORY }, retiredAt: null },
     distinct: ["category"],
     select: { category: true },
   });

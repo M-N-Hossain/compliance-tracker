@@ -55,7 +55,16 @@ test("a new user can register, log in and reach the dashboard", async ({ page })
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("heading", { name: companyName })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your compliance checklist" })).toBeVisible();
-  await expect(page.getByText("GDPR data processing policy")).toBeVisible();
+  await expect(page.getByText("Record of processing activities (GDPR Article 30)")).toBeVisible();
+  // Every real item links the authority's own page, and the universal items show for everyone.
+  await expect(
+    page
+      .getByRole("link", { name: "Source: Danish Data Protection Agency (Datatilsynet)" })
+      .first(),
+  ).toHaveAttribute("href", /^https:\/\/www\.datatilsynet\.dk\//);
+  await expect(
+    page.getByText("Workers' compensation insurance (if you have employees)"),
+  ).toBeVisible();
 });
 
 // Asks the test database directly, to prove the app really used it.

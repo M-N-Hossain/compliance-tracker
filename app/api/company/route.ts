@@ -38,7 +38,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not a recognized category." }, { status: 400 });
   }
 
-  const validCategory = await prisma.requirementTemplate.findFirst({ where: { category } });
+  const validCategory = await prisma.requirementTemplate.findFirst({
+    where: { category, retiredAt: null },
+  });
   if (!validCategory) {
     return NextResponse.json({ error: "Not a recognized category." }, { status: 400 });
   }

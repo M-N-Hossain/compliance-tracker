@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { REQUIREMENTS } from "@/prisma/requirementData";
 import { BUSINESS_TYPES, exampleRows, NAV_SECTIONS } from "@/utils/landing";
 import { getStatus } from "@/utils/status";
 
@@ -35,24 +36,23 @@ describe("exampleRows", () => {
 });
 
 describe("BUSINESS_TYPES", () => {
-  // Read as text, because importing the seed would run it against a database.
-  const seed = readFileSync("prisma/seed.ts", "utf8");
-  const templates = new Set(
-    [...seed.matchAll(/category:\s*"([^"]+)",\s*name:\s*"([^"]+)"/g)].map((m) => `${m[1]}|${m[2]}`),
-  );
+  // Plain data, so it can be imported without touching a database.
+  const namesIn = (category: string) =>
+    REQUIREMENTS.filter((row) => row.category === category).map((row) => row.name);
 
-  it("has the four business types, each listing only its own seed templates", () => {
+  it("has the five business types", () => {
     expect(BUSINESS_TYPES.map((type) => type.category).sort()).toEqual([
       "data_collecting_service",
       "digital_service",
       "food_beverage",
+      "installation_trade",
       "physical_product",
     ]);
+  });
+
+  it("lists exactly the checklist items of each type, so the page never promises a different list", () => {
     for (const type of BUSINESS_TYPES) {
-      expect(type.items.length).toBeGreaterThan(0);
-      for (const item of type.items) {
-        expect(templates).toContain(`${type.category}|${item}`);
-      }
+      expect([...type.items].sort()).toEqual(namesIn(type.category).sort());
     }
   });
 });

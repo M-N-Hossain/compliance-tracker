@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/prisma";
-import { checklistCategories, formatCategory, GENERAL_CATEGORY } from "@/utils/category";
+import { formatCategory, GENERAL_CATEGORY, visibleTemplates } from "@/utils/category";
 import { formatDate } from "@/utils/date";
 import { getStatus, type ComplianceStatus } from "@/utils/status";
 
@@ -31,7 +31,7 @@ export default async function DashboardPage() {
 
   // The checklist, each item with its latest CONFIRMED document from this company.
   const requirements = await prisma.requirementTemplate.findMany({
-    where: { category: { in: checklistCategories(company.category) } },
+    where: visibleTemplates(company.category, company.id),
     include: {
       documents: {
         where: { companyId: company.id },
@@ -176,6 +176,19 @@ export default async function DashboardPage() {
                 <div className="flex-[1_1_320px]">
                   <p className="font-medium">{item.name}</p>
                   <p className="text-muted text-sm">{parts.join(" · ")}</p>
+                  {/* The rule's own page, so the user can check it instead of trusting us. */}
+                  {item.sourceUrl && (
+                    <p className="text-sm">
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand hover:text-brand-dark underline-offset-2 hover:underline"
+                      >
+                        Source: {item.authority}
+                      </a>
+                    </p>
+                  )}
                 </div>
 
                 {/* Order: badge · upload action (if needed) · View PDF (always last) */}

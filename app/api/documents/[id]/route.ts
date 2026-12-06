@@ -61,6 +61,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       where: {
         id: templateId,
         category: { in: checklistCategories(company.category) },
+        // A retired item may not be chosen again, except the one this document already has.
+        OR: [{ retiredAt: null }, { id: document.requirementTemplateId ?? -1 }],
       },
     });
     if (!template) {

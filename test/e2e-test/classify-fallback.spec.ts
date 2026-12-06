@@ -57,8 +57,12 @@ test("when the AI fails, the user chooses a business type and reaches the right 
 
   // The checklist belongs to the chosen category, not to the first one in the list.
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByText("Food safety certification (HACCP)")).toBeVisible();
-  await expect(page.getByText("Accessibility compliance statement")).toHaveCount(0);
+  await expect(
+    page.getByText("Written own-check programme and risk analysis (egenkontrol)"),
+  ).toBeVisible();
+  await expect(page.getByText("Accessibility documentation for e-commerce services")).toHaveCount(
+    0,
+  );
 });
 
 for (const [status, error] of [

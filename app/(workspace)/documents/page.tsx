@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/prisma";
-import { checklistCategories } from "@/utils/category";
+import { visibleTemplates } from "@/utils/category";
 import { formatDate } from "@/utils/date";
 import { initialMatchValue, NOT_DECIDED } from "@/utils/match";
 import UploadForm from "@/components/uploadForm";
@@ -17,7 +17,7 @@ export default async function DocumentsPage() {
 
   // Company's checklist items for dropdown's choices.
   const templateOptions = await prisma.requirementTemplate.findMany({
-    where: { category: { in: checklistCategories(company.category) } },
+    where: visibleTemplates(company.category, company.id),
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });

@@ -1,16 +1,16 @@
 import { formatDate, startOfDayUtc } from "@/utils/date";
 import { getStatus, type ComplianceStatus } from "@/utils/status";
 
-// Fixed text, so the public page needs no database. A test compares the names with the seed.
+// Fixed text, so the public page needs no database. A test compares it with prisma/requirementData.ts.
 export const BUSINESS_TYPES = [
   {
     category: "food_beverage",
     name: "Food and beverage",
     who: "For businesses that make or serve food and drink.",
     items: [
-      "Food safety certification (HACCP)",
-      "Food labeling compliance",
-      "Health & hygiene inspection certificate",
+      "Food business registration or authorisation",
+      "Written own-check programme and risk analysis (egenkontrol)",
+      "Allergen information for customers",
     ],
   },
   {
@@ -18,10 +18,9 @@ export const BUSINESS_TYPES = [
     name: "Physical products",
     who: "For businesses that make or sell goods.",
     items: [
-      "CE marking declaration",
-      "EU product safety compliance certificate",
-      "Packaging & packaging waste compliance",
-      "REACH chemical compliance documentation",
+      "EU declaration of conformity (CE marking)",
+      "Technical documentation for CE-marked products",
+      "Packaging producer responsibility registration",
     ],
   },
   {
@@ -29,9 +28,10 @@ export const BUSINESS_TYPES = [
     name: "Digital services",
     who: "For businesses that offer software or online services.",
     items: [
-      "GDPR data processing policy",
-      "Terms of service & privacy policy",
-      "Accessibility compliance statement",
+      "Record of processing activities (GDPR Article 30)",
+      "Data processor agreements",
+      "Cookie consent set-up and records",
+      "Accessibility documentation for e-commerce services",
     ],
   },
   {
@@ -39,10 +39,21 @@ export const BUSINESS_TYPES = [
     name: "Data collecting services",
     who: "For businesses whose service collects personal data.",
     items: [
-      "GDPR data processing policy",
-      "Data Protection Impact Assessment (DPIA)",
-      "Data breach response plan",
-      "Cookie consent compliance",
+      "Record of processing activities (GDPR Article 30)",
+      "Data processor agreements",
+      "Data protection impact assessment (DPIA), where required",
+      "Personal data breach procedure (report within 72 hours)",
+      "Cookie consent set-up and records",
+    ],
+  },
+  {
+    category: "installation_trade",
+    name: "Installation trades",
+    who: "For electricians, plumbers and gas installers.",
+    items: [
+      "Company authorisation for electrical, plumbing, sewage or gas work",
+      "Approved quality management system (KLS)",
+      "Approved technically responsible person",
     ],
   },
 ];
