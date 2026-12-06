@@ -404,3 +404,98 @@ test.describe("confirming and editing", () => {
     expect((await storedDocument(id)).extractedType).toBe("Food Safety");
   });
 });
+
+test.describe("deleting a document", () => {
+  // The app's server cannot reach file storage in tests, so the browser answers the delete call
+  // itself and removes the row the way the real route does. The real route has its own tests.
+  async function answerDelete(page: Page, id: number) {
+    const calls: string[] = [];
+    await page.route(`**/api/documents/${id}`, async (route) => {
+      if (route.request().method() !== "DELETE") return route.continue();
+      calls.push("DELETE");
+      await pool.query('DELETE FROM "Document" WHERE id = $1', [id]);
+      await route.fulfill({ json: { ok: true } });
+    });
+    return calls;
+  }
+
+  const rowExists = async (id: number) =>
+    (await pool.query('SELECT 1 FROM "Document" WHERE id = $1', [id])).rowCount === 1;
+
+  test("a new document offers Delete where Cancel would be, and asks before deleting", async ({
+    page,
+  }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    const calls = await answerDelete(page, id);
+    await page.goto("/documents");
+
+    const row = fields(page, NEW_ROW);
+    // Nothing is saved yet, so there is no Cancel, and Delete sits right after Save.
+    await expect(row.form.getByRole("button")).toHaveText(["Save", "Delete"]);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await expect(
+      page.getByText("Delete this document and its PDF? This cannot be undone."),
+    ).toBeVisible();
+
+    // "Keep it" backs out, and nothing is sent.
+    await page.getByRole("button", { name: "Keep it" }).click();
+    await expect(page.getByText("This cannot be undone.")).toHaveCount(0);
+    expect(calls).toHaveLength(0);
+    expect(await rowExists(id)).toBe(true);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("No documents uploaded yet.")).toBeVisible();
+    expect(calls).toHaveLength(1);
+    expect(await rowExists(id)).toBe(false);
+  });
+
+  test("a saved document in edit mode shows Save, Cancel and Delete, in that order", async ({
+    page,
+  }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    await pool.query(
+      'UPDATE "Document" SET "extractedType" = $2, "requirementTemplateId" = $3 WHERE id = $1',
+      [id, "Saved Certificate", await itemId()],
+    );
+    const calls = await answerDelete(page, id);
+    await page.goto("/documents");
+
+    await page.getByRole("button", { name: "Edit: Confirm Saved Certificate" }).click();
+    const row = fields(page, "Confirm Saved Certificate");
+    await expect(row.form.getByRole("button")).toHaveText(["Saved", "Cancel", "Delete"]);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("Saved Certificate")).toHaveCount(0);
+    expect(calls).toHaveLength(1);
+    expect(await rowExists(id)).toBe(false);
+  });
+
+  test("a failed delete shows the server's reason and leaves the document", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    await page.route(`**/api/documents/${id}`, (route) =>
+      route.request().method() === "DELETE"
+        ? route.fulfill({
+            status: 502,
+            json: { error: "Could not delete the file. Nothing was removed, please try again." },
+          })
+        : route.continue(),
+    );
+    await page.goto("/documents");
+
+    const row = fields(page, NEW_ROW);
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("Could not delete the file. Nothing was removed")).toBeVisible();
+    await expect(row.form.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(await rowExists(id)).toBe(true);
+  });
+});

@@ -200,6 +200,8 @@ export default function UploadForm({
                 initialValues={uploaded.suggestion}
                 initiallySaved={false}
                 label="Confirm the uploaded document"
+                // The document is gone, so the card that offered it to confirm has nothing left.
+                onDeleted={() => setUploaded(null)}
               />
             </>
           )}

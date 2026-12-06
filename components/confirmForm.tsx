@@ -23,6 +23,7 @@ type Props = {
   initiallySaved: boolean; // true when these values are already in the database
   label: string; // tells screen readers which document this form is for
   actions?: React.ReactNode; // given by a list row: links beside Edit, and the form becomes a panel
+  onDeleted?: () => void; // called after the document is deleted, so a card can close itself
 };
 
 // One document's type, expiry date and checklist item, with one Save button.
@@ -33,6 +34,7 @@ export default function ConfirmForm({
   initiallySaved,
   label,
   actions,
+  onDeleted,
 }: Props) {
   const router = useRouter();
 
@@ -46,6 +48,9 @@ export default function ConfirmForm({
     initiallySaved ? initialValues : null,
   );
   const [saving, setSaving] = useState(false);
+  // Deleting cannot be undone, so the first click only asks, and the second one deletes.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   // Saved documents start closed, behind an Edit button. Unsaved ones must be answered, so open.
   const [open, setOpen] = useState(!initiallySaved);
@@ -70,7 +75,7 @@ export default function ConfirmForm({
     values.date === savedValues.date &&
     values.match === savedValues.match;
 
-  const canSave = !saving && isComplete && !isSaved;
+  const canSave = !saving && !deleting && isComplete && !isSaved;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); // otherwise the browser reloads the page
@@ -110,7 +115,32 @@ export default function ConfirmForm({
   function handleCancel() {
     setValues(savedValues ?? initialValues);
     setError("");
+    setConfirmingDelete(false);
     setOpen(false);
+  }
+
+  // Removes the PDF from storage and the record from the database, in the server.
+  async function handleDelete() {
+    setDeleting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/documents/${documentId}`, { method: "DELETE" });
+      // A server that fell over may send no body, and then res.json() throws.
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "Could not delete");
+        // Close the question, so the message is not hidden below it and a retry is one click away.
+        setConfirmingDelete(false);
+        return;
+      }
+      onDeleted?.();
+      router.refresh(); // the row disappears, and the dashboard counts stay right
+    } catch {
+      setError("Something went wrong, please try again");
+      setConfirmingDelete(false);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -233,12 +263,52 @@ export default function ConfirmForm({
               <button
                 type="button"
                 onClick={handleCancel}
+                disabled={deleting}
                 className="text-muted hover:text-ink min-h-11 px-2 text-sm"
               >
                 Cancel
               </button>
             )}
+
+            {/* After Cancel in the same row, so without Cancel it moves into its place. */}
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              disabled={saving || deleting || confirmingDelete}
+              aria-label={`Delete: ${label}`}
+              className="border-bad text-bad hover:bg-bad-soft min-h-11 rounded-lg border px-4 text-sm font-medium disabled:opacity-50"
+            >
+              Delete
+            </button>
           </div>
+
+          {confirmingDelete && (
+            <div className="bg-bad-soft flex flex-col gap-2 rounded-lg p-3 text-sm">
+              <p className="text-bad font-medium">
+                Delete this document and its PDF? This cannot be undone.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="bg-bad min-h-11 rounded-lg px-4 font-medium text-white disabled:opacity-50"
+                >
+                  {deleting ? "Deleting..." : "Yes, delete"}
+                </button>
+                {/* The safe answer gets the focus, so Enter cannot delete by accident. */}
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(false)}
+                  disabled={deleting}
+                  autoFocus
+                  className="border-line text-body min-h-11 rounded-lg border bg-white px-4"
+                >
+                  Keep it
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* The server's reason, when it refuses. */}
           {error && <p className="text-bad text-xs">{error}</p>}
