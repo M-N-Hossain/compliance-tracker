@@ -51,3 +51,24 @@ body {
   --color-bad: #a8261b;
   --color-bad-soft: #fce9e7;
 }
+
+/* Tailwind v4 resets buttons to the default arrow. Clickable controls should
+   show a pointer, and disabled ones should say they cannot be used.
+   In @layer base so a utility class like cursor-wait on one button still wins. */
+@layer base {
+  button:not(:disabled),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)),
+  label:has(input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
