@@ -106,7 +106,7 @@ export default async function DashboardPage() {
       {/* Hero: the header's green continues here, like the left panel of the login page. */}
       <section className="bg-brand pt-5 pb-24 text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-8 px-6">
-          <div className="flex-[1_1_420px]">
+          <div className="relative -left-2.5 flex-[1_1_420px]">
             <p className="text-brand-line font-mono text-xs tracking-wider uppercase">
               {formatCategory(company.category)}
             </p>
@@ -136,7 +136,7 @@ export default async function DashboardPage() {
           </div>
 
           {/* Plain numbers and a bar: the meaning is in the text, the bar only shows it. */}
-          <div className="flex-[0_1_400px] rounded-2xl border border-white/20 bg-white/10 px-6 py-5">
+          <div className="relative left-2.5 flex-[0_1_400px] rounded-2xl border border-white/20 bg-white/10 px-6 py-5">
             <p className="text-brand-soft text-sm">Checklist covered</p>
             <p className="mt-1 text-5xl leading-none font-bold">
               {covered}
