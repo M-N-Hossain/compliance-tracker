@@ -42,6 +42,8 @@ Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526
 | Bug      | ran (the first run looked at the wrong range, so it was run again on 1526dd5..HEAD) |
 | Security | ran by reading the changed code, not by a separate agent                            |
 
-| #   | Severity | File and line                                           | Finding                                                                                                        | Source | Decision |
-| --- | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------ | -------- |
-| F29 | minor    | test/e2e-test/confirm-upload.spec.ts, confirmedDocument | The helper can pick a retired checklist item, which the dashboard hides, so the tests could be wrong or flaky. | Spec   | open     |
+| #   | Severity | File and line                                           | Finding                                                                                                        | Source | Decision         |
+| --- | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
+| F29 | minor    | test/e2e-test/confirm-upload.spec.ts, confirmedDocument | The helper can pick a retired checklist item, which the dashboard hides, so the tests could be wrong or flaky. | Spec   | fixed in d2b6de8 |
+
+Round 2 is not closed yet: /review-changes still has to show the developer the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.

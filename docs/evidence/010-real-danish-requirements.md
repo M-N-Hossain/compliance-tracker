@@ -45,3 +45,5 @@ Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526
 | #   | Severity | File and line                      | Finding                                                                                                                                              | Source | Decision      |
 | --- | -------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------- |
 | F34 | nit      | app/api/documents/[id]/route.ts:64 | The save route now allows a retired item on a different document of a company that holds it. This is the same rule as the dropdown, on purpose (F1). | Bug    | declined: nit |
+
+Round 2 is not closed yet: /review-changes still has to show the developer the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.
