@@ -28,3 +28,15 @@ split by spec. Finding numbers are shared across the four evidence files.
 | F9  | minor    | app/api/documents/[id]/route.ts | No test covers the branch where the R2 delete succeeds and the database step then fails. | Spec   | fixed in 0b53be1 |
 
 Round 2 has not run. The developer asked for every finding to be fixed in one go, so the fixes did not go through /build and /test steps. Tests after the fixes: 270 Vitest and 39 browser tests pass, `npm run check` is clean.
+
+### Round 2
+
+Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526dd5).
+
+| Review   | Result                                                                              |
+| -------- | ----------------------------------------------------------------------------------- |
+| Spec     | ran                                                                                 |
+| Bug      | ran (the first run looked at the wrong range, so it was run again on 1526dd5..HEAD) |
+| Security | ran by reading the changed code, not by a separate agent                            |
+
+No findings in this round.

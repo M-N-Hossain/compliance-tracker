@@ -31,3 +31,17 @@ split by spec. Finding numbers are shared across the four evidence files.
 | F18 | nit      | dashboard and documents pages, commits e963d04 to 1526dd5   | Magic offsets (md:-left-8.75, md:pl-52) and five tiny style commits.                                               | Spec   | declined: nit    |
 
 Round 2 has not run. The developer asked for every finding to be fixed in one go, so the fixes did not go through /build and /test steps. Tests after the fixes: 270 Vitest and 39 browser tests pass, `npm run check` is clean.
+
+### Round 2
+
+Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526dd5).
+
+| Review   | Result                                                                              |
+| -------- | ----------------------------------------------------------------------------------- |
+| Spec     | ran                                                                                 |
+| Bug      | ran (the first run looked at the wrong range, so it was run again on 1526dd5..HEAD) |
+| Security | ran by reading the changed code, not by a separate agent                            |
+
+| #   | Severity | File and line                                           | Finding                                                                                                        | Source | Decision |
+| --- | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| F29 | minor    | test/e2e-test/confirm-upload.spec.ts, confirmedDocument | The helper can pick a retired checklist item, which the dashboard hides, so the tests could be wrong or flaky. | Spec   | open     |

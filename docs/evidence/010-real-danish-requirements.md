@@ -31,3 +31,17 @@ split by spec. Finding numbers are shared across the four evidence files.
 | F14 | minor    | docs/specs/010-real-danish-requirements.md                                                                               | Criterion 1 says 25 rows and no test asserts the count.                                                                                                                                                                                          | Spec   | fixed in 0b53be1 |
 
 Round 2 has not run. The developer asked for every finding to be fixed in one go, so the fixes did not go through /build and /test steps. Tests after the fixes: 270 Vitest and 39 browser tests pass, `npm run check` is clean.
+
+### Round 2
+
+Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526dd5).
+
+| Review   | Result                                                                              |
+| -------- | ----------------------------------------------------------------------------------- |
+| Spec     | ran                                                                                 |
+| Bug      | ran (the first run looked at the wrong range, so it was run again on 1526dd5..HEAD) |
+| Security | ran by reading the changed code, not by a separate agent                            |
+
+| #   | Severity | File and line                      | Finding                                                                                                                                              | Source | Decision      |
+| --- | -------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------- |
+| F34 | nit      | app/api/documents/[id]/route.ts:64 | The save route now allows a retired item on a different document of a company that holds it. This is the same rule as the dropdown, on purpose (F1). | Bug    | declined: nit |
