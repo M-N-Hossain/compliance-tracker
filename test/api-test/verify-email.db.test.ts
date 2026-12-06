@@ -236,13 +236,39 @@ describe("POST /api/verify-email/resend", () => {
 
   it("keeps the old code and its wait when a resend fails", async () => {
     await plantCode("123456");
+    const before = await prisma.emailOtp.findUniqueOrThrow({ where: { userId } });
     sendEmailMock.mockRejectedValueOnce(new EmailProviderError(500));
     const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await resend()).status).toBe(502);
     logSpy.mockRestore();
 
-    // The old code still works and the wait is unchanged, so nothing was half done.
+    // The wait is exactly what it was, so the failed send cost the user nothing.
+    const after = await prisma.emailOtp.findUniqueOrThrow({ where: { userId } });
+    expect(after.sentAt).toEqual(before.sentAt);
+    expect(after.codeHash).toBe(before.codeHash);
+    // And the old code still works.
     expect((await postCode("123456")).status).toBe(200);
+  });
+
+  it("still reports the email fault when giving the slot back fails too", async () => {
+    await plantCode("123456");
+    sendEmailMock.mockRejectedValueOnce(new EmailProviderError(500));
+    vi.spyOn(prisma.emailOtp, "updateMany")
+      .mockResolvedValueOnce({ count: 1 }) // the claim works
+      .mockRejectedValueOnce(new Error("database down")); // the give-back does not
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const res = await resend();
+    logSpy.mockRestore();
+
+    expect(res.status).toBe(502);
+  });
+
+  it("sends one email when two first-time resends arrive at the same moment", async () => {
+    // No row exists yet, so the race is on creating it, not on claiming it.
+    const answers = await Promise.all([resend(), resend()]);
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 429]);
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
   });
 
   it("sends one email when two resends arrive at the same moment", async () => {

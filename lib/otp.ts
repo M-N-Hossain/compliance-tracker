@@ -79,13 +79,18 @@ export async function issueOtp(
     });
   } catch (error) {
     // The email never left, so give the slot back: the user must not wait 30 seconds for nothing.
-    if (existing) {
-      await prisma.emailOtp.updateMany({
-        where: { userId, sentAt: now },
-        data: { sentAt: existing.sentAt },
-      });
-    } else {
-      await prisma.emailOtp.deleteMany({ where: { userId, sentAt: now } });
+    // If giving it back fails too, say so, but still report the email error: it is the cause.
+    try {
+      if (existing) {
+        await prisma.emailOtp.updateMany({
+          where: { userId, sentAt: now },
+          data: { sentAt: existing.sentAt },
+        });
+      } else {
+        await prisma.emailOtp.deleteMany({ where: { userId, sentAt: now } });
+      }
+    } catch (giveBackError) {
+      console.error("Giving the resend slot back failed:", (giveBackError as Error)?.name);
     }
     throw error;
   }

@@ -34,7 +34,7 @@ export async function POST() {
     const { name, code } = (error ?? {}) as { name?: string; code?: string };
     console.error("Sending the verification email failed:", name, code);
     // The email provider failing is not the same as our own server failing, so say which.
-    if (error instanceof EmailProviderError || (error as Error)?.name === "TimeoutError") {
+    if (error instanceof EmailProviderError) {
       return NextResponse.json({ error: OTP_MESSAGES.sendFailed }, { status: 502 });
     }
     return NextResponse.json({ error: SERVER_ERROR_MESSAGE }, { status: 500 });

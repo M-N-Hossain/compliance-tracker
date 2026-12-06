@@ -542,7 +542,7 @@ async function confirmedDocument(
 ) {
   const { rows } = await pool.query(
     `SELECT t.id FROM "RequirementTemplate" t JOIN "Company" c ON c.category = t.category
-     WHERE c.id = $1 ORDER BY t.id LIMIT 1 OFFSET $2`,
+     WHERE c.id = $1 AND t."retiredAt" IS NULL ORDER BY t.id LIMIT 1 OFFSET $2`,
     [companyId, itemIndex],
   );
   await pool.query(
@@ -627,5 +627,10 @@ test.describe("the login page", () => {
       page.getByText("Know which certificates expire, before an inspector asks."),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+    // The brand panel beside the form is what makes it split-screen.
+    await expect(page.locator("aside")).toHaveCSS("background-color", "rgb(11, 93, 87)");
+    await expect(
+      page.locator("aside").getByRole("link", { name: "Compliance Tracker" }),
+    ).toBeVisible();
   });
 });

@@ -66,7 +66,9 @@ hand together (an exception for this task, normally each would be its own slice)
 - **AI boundary:** not applicable, because no model is called.
 - **R2 files:** not applicable.
 - **Roles:** any logged-in user may verify their own email. Admins are not special.
-- **Rate limits:** 5 wrong attempts per code, 30 seconds between emails. This also limits the
+- **Rate limits:** 5 wrong attempts per code, 30 seconds between emails. Wrong attempts carry over
+  to a new code while the old one is alive, so after 5 the user waits until that code expires
+  (10 minutes) before a new one is sent. This also limits the
   cost of the email provider. IP rate limiting is still issue #9.
 - **Personal data:** the email address is sent to the email provider (Resend) and never logged.
   The code is stored as an HMAC-SHA256 hash keyed with `AUTH_SECRET` and compared in constant time.

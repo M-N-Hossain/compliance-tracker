@@ -43,6 +43,35 @@ describe("sendEmail", () => {
     expect(error.code).toBe("502");
   });
 
+  it("reports a network failure as an email fault, without the address", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new TypeError("fetch failed for email-test@example.test")),
+    );
+    const error = await sendEmail(MAIL).catch((e) => e);
+    expect(error).toBeInstanceOf(EmailProviderError);
+    expect(error.code).toBe("network_error");
+    expect(`${error.message} ${error.code}`).not.toContain("email-test@example.test");
+  });
+
+  it("reports a timeout as an email fault", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new DOMException("The operation timed out", "TimeoutError")),
+    );
+    const error = await sendEmail(MAIL).catch((e) => e);
+    expect(error).toBeInstanceOf(EmailProviderError);
+    expect(error.code).toBe("timeout");
+  });
+
+  it("fails as an email fault in production when no key is set up", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("NODE_ENV", "production");
+    const error = await sendEmail(MAIL).catch((e) => e);
+    expect(error).toBeInstanceOf(EmailProviderError);
+    expect(error.code).toBe("not_configured");
+  });
+
   it("sends the sender, recipient and key the provider needs", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
