@@ -1,3 +1,14 @@
+// What the logs show when the provider refuses: the status and Resend's error type, such as
+// "403 validation_error". The route handlers log only an error's name and code, so both go there.
+export class EmailProviderError extends Error {
+  code: string;
+  constructor(status: number, kind?: string) {
+    super(`The email provider answered ${status}`);
+    this.name = "EmailProviderError";
+    this.code = kind ? `${status} ${kind}` : String(status);
+  }
+}
+
 // Sends one plain-text email through Resend's HTTP API. It is a plain fetch on purpose:
 // one call does not justify a new package.
 export async function sendEmail(mail: { to: string; subject: string; text: string }) {
@@ -25,6 +36,12 @@ export async function sendEmail(mail: { to: string; subject: string; text: strin
     }),
   });
 
-  // Only the status goes into the error: the answer body could repeat the address.
-  if (!response.ok) throw new Error(`The email provider answered ${response.status}`);
+  if (!response.ok) {
+    // Only the error type is kept: the message text could repeat the address.
+    const body = await response.json().catch(() => null);
+    throw new EmailProviderError(
+      response.status,
+      typeof body?.name === "string" ? body.name : undefined,
+    );
+  }
 }
