@@ -154,7 +154,7 @@ export default function ConfirmForm({
               type="button"
               onClick={() => setOpen(true)}
               aria-label={`Edit: ${label}`}
-              className="border-field text-body hover:bg-canvas min-h-9 rounded-md border px-3.5 text-[13px] font-semibold"
+              className="border-field text-body hover:bg-canvas min-h-8 rounded-md border px-3.5 text-[13px] font-medium"
             >
               Edit
             </button>
@@ -249,7 +249,7 @@ export default function ConfirmForm({
             <button
               type="submit"
               disabled={!canSave}
-              className={`min-h-9 rounded-md px-3.5 text-[13px] ${
+              className={`min-h-8 rounded-md px-3.5 text-[13px] ${
                 canSave
                   ? "bg-brand hover:bg-brand-dark font-medium text-white"
                   : "border-line bg-canvas text-muted border"
@@ -264,7 +264,7 @@ export default function ConfirmForm({
                 type="button"
                 onClick={handleCancel}
                 disabled={deleting}
-                className="text-muted hover:text-ink min-h-9 px-2.5 text-[13px]"
+                className="text-muted hover:text-ink min-h-8 px-2.5 text-[13px]"
               >
                 Cancel
               </button>
@@ -276,7 +276,7 @@ export default function ConfirmForm({
               onClick={() => setConfirmingDelete(true)}
               disabled={saving || deleting || confirmingDelete}
               aria-label={`Delete: ${label}`}
-              className="text-bad hover:bg-bad-soft min-h-9 rounded-md border border-[#d9a6a1] bg-white px-3.5 text-[13px] font-medium disabled:opacity-50"
+              className="text-bad hover:bg-bad-soft min-h-8 rounded-md border border-[#d9a6a1] bg-white px-3.5 text-[13px] font-medium disabled:opacity-50"
             >
               Delete
             </button>
@@ -292,7 +292,7 @@ export default function ConfirmForm({
                   type="button"
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="bg-bad min-h-11 rounded-lg px-4 font-medium text-white disabled:opacity-50"
+                  className="bg-bad min-h-8 rounded-md px-3.5 text-[13px] font-medium text-white disabled:opacity-50"
                 >
                   {deleting ? "Deleting..." : "Yes, delete"}
                 </button>
@@ -302,7 +302,7 @@ export default function ConfirmForm({
                   onClick={() => setConfirmingDelete(false)}
                   disabled={deleting}
                   autoFocus
-                  className="border-line text-body min-h-11 rounded-lg border bg-white px-4"
+                  className="border-line text-body min-h-8 rounded-md border bg-white px-3.5 text-[13px]"
                 >
                   Keep it
                 </button>

@@ -187,7 +187,7 @@ export default async function DashboardPage() {
               {attention.map((item) => (
                 <li
                   key={item.id}
-                  className="border-line/60 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 last:border-b-0"
+                  className="border-line/60 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3 last:border-b-0"
                 >
                   <p className="flex-[1_1_300px] font-medium">{item.name}</p>
                   <span
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
                   </span>
                   <Link
                     href="/documents"
-                    className="border-brand text-brand hover:bg-brand-soft inline-flex min-h-9 items-center rounded-lg border px-4 text-sm font-semibold"
+                    className="border-brand text-brand hover:bg-brand-soft inline-flex min-h-8 items-center rounded-md border px-3.5 text-[13px] font-medium"
                   >
                     {item.status === "MISSING" ? "Upload" : "Upload new"}
                   </Link>
