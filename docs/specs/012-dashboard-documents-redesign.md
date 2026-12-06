@@ -22,7 +22,7 @@ and how far along they are. The design was picked from option A of a clickable p
    to three, most urgent first, each with its action. The full checklist below still lists all items.
 4. Given the documents page, when it loads, then filter chips show counts for All, Not confirmed and
    Expiring or expired, and choosing one narrows the list. The filter is a link, so the server does it.
-5. Given the edit form, when it is open, then Save, Cancel and Delete are slim (36px).
+5. Given the edit form, when it is open, then Save, Cancel and Delete are slim (32px).
 6. Given a confirmed document with a date, when it is listed, then a small pill says Valid,
    Expiring soon or Expired.
 

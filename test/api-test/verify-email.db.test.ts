@@ -5,13 +5,17 @@ import { POST as verify } from "@/app/api/verify-email/route";
 import { POST as resend } from "@/app/api/verify-email/resend/route";
 import { POST as createCompany } from "@/app/api/company/route";
 import { auth } from "@/auth";
-import { sendEmail } from "@/lib/email";
+import { EmailProviderError, sendEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { hashCode, MAX_ATTEMPTS } from "@/utils/otp";
 import { clearTestData, createUserWithoutCompany } from "@/test/support/test-data";
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
-vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
+// Only the sending is replaced. The error class stays real, because the route checks for it.
+vi.mock("@/lib/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/email")>()),
+  sendEmail: vi.fn(),
+}));
 
 // Synthetic data only.
 const EMAIL = "verify-test@example.test";
@@ -127,11 +131,13 @@ describe("POST /api/verify-email", () => {
 
   it("holds the limit when many guesses arrive at the same moment", async () => {
     await plantCode("123456");
-    // 12 guesses at once, one of them right. Only the first 5 to be counted may be checked.
+    // 12 wrong guesses at once. Only the first 5 to be counted may be checked, the rest are locked.
     const guesses = ["111111", "222222", "333333", "444444", "555555", "666666"];
     const answers = await Promise.all([...guesses.map(postCode), ...guesses.map(postCode)]);
-    const checked = answers.filter((a) => a.status === 400).length;
-    expect(checked).toBeLessThanOrEqual(MAX_ATTEMPTS);
+    expect(answers.filter((a) => a.status === 400).length).toBeLessThanOrEqual(MAX_ATTEMPTS);
+    expect(answers.filter((a) => a.status === 429).length).toBeGreaterThanOrEqual(
+      12 - MAX_ATTEMPTS,
+    );
   });
 
   it("refuses an expired code", async () => {
@@ -202,12 +208,73 @@ describe("POST /api/verify-email/resend", () => {
   });
 
   it("answers 502 when the provider fails, and does not leak the reason", async () => {
-    sendEmailMock.mockRejectedValue(new Error("secret provider detail"));
+    sendEmailMock.mockRejectedValue(new EmailProviderError(403, "secret provider detail"));
     const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await resend();
     logSpy.mockRestore();
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toContain("secret provider detail");
+  });
+
+  it("answers 500, not 502, when the fault is not the email provider", async () => {
+    sendEmailMock.mockRejectedValue(new Error("the database fell over"));
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await resend();
+    logSpy.mockRestore();
+    expect(res.status).toBe(500);
+  });
+
+  it("gives the sending slot back when the email fails, so the user can try again at once", async () => {
+    sendEmailMock.mockRejectedValueOnce(new EmailProviderError(500));
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await resend()).status).toBe(502);
+    logSpy.mockRestore();
+
+    expect(await prisma.emailOtp.findUnique({ where: { userId } })).toBeNull();
+    expect((await resend()).status).toBe(200);
+  });
+
+  it("keeps the old code and its wait when a resend fails", async () => {
+    await plantCode("123456");
+    sendEmailMock.mockRejectedValueOnce(new EmailProviderError(500));
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await resend()).status).toBe(502);
+    logSpy.mockRestore();
+
+    // The old code still works and the wait is unchanged, so nothing was half done.
+    expect((await postCode("123456")).status).toBe(200);
+  });
+
+  it("sends one email when two resends arrive at the same moment", async () => {
+    await plantCode("123456");
+    const answers = await Promise.all([resend(), resend()]);
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 429]);
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hand out fresh tries: wrong tries carry over to the new code", async () => {
+    await plantCode("123456", { attempts: 3 });
+    expect((await resend()).status).toBe(200);
+    const row = await prisma.emailOtp.findUniqueOrThrow({ where: { userId } });
+    expect(row.attempts).toBe(3);
+  });
+
+  it("refuses a new code while the user is locked out, and says how long to wait", async () => {
+    await plantCode("123456", { attempts: MAX_ATTEMPTS });
+    const res = await resend();
+    expect(res.status).toBe(429);
+    expect((await res.json()).retryAfter).toBeGreaterThan(60);
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("lets the user ask again once the locked code has expired, with fresh tries", async () => {
+    await plantCode("123456", {
+      attempts: MAX_ATTEMPTS,
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    expect((await resend()).status).toBe(200);
+    const row = await prisma.emailOtp.findUniqueOrThrow({ where: { userId } });
+    expect(row.attempts).toBe(0);
   });
 
   it("answers 409 for a user that is already verified", async () => {

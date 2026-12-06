@@ -24,8 +24,11 @@ export async function POST(request: Request) {
   const userId = Number(session.user.id);
 
   const existingUser = await prisma.user.findUnique({ where: { id: userId } });
+  if (!existingUser) {
+    return NextResponse.json({ error: "Not logged in." }, { status: 401 });
+  }
   // A company is created after the email is proven, so an invented address cannot get this far.
-  if (!existingUser?.emailVerifiedAt) {
+  if (!existingUser.emailVerifiedAt) {
     return NextResponse.json({ error: "Verify your email first." }, { status: 403 });
   }
   if (existingUser.companyId) {

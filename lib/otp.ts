@@ -7,6 +7,7 @@ import {
   MAX_ATTEMPTS,
   otpEmailText,
   OTP_TTL_MS,
+  RESEND_COOLDOWN_SECONDS,
   resendWaitSeconds,
 } from "@/utils/otp";
 
@@ -17,32 +18,80 @@ function authSecret(): string {
 }
 
 // Makes a new code, replaces any old one and emails it.
-// Returns how long to wait when a code was sent a moment ago.
+// Returns how long to wait when a code was sent a moment ago, or while the user is locked out.
 export async function issueOtp(
   userId: number,
   email: string,
   now: Date = new Date(),
 ): Promise<{ ok: true } | { ok: false; retryAfter: number }> {
   const existing = await prisma.emailOtp.findUnique({ where: { userId } });
+  const alive = existing !== null && now.getTime() < existing.expiresAt.getTime();
+
   if (existing) {
     const wait = resendWaitSeconds(existing.sentAt, now);
     if (wait > 0) return { ok: false, retryAfter: wait };
+
+    // Out of tries on a code that is still valid: a new code now would give five more guesses
+    // every 30 seconds. The lock holds until that code would have expired.
+    if (alive && existing.attempts >= MAX_ATTEMPTS) {
+      return {
+        ok: false,
+        retryAfter: Math.ceil((existing.expiresAt.getTime() - now.getTime()) / 1000),
+      };
+    }
   }
 
   const code = generateCode();
   const data = {
     codeHash: hashCode(code, userId, authSecret()),
     expiresAt: new Date(now.getTime() + OTP_TTL_MS),
-    attempts: 0,
+    // Wrong tries carry over to the new code while the old one is alive. Resetting them is what
+    // would let someone keep guessing by asking for a fresh code again and again.
+    attempts: alive ? existing.attempts : 0,
     sentAt: now,
   };
-  await prisma.emailOtp.upsert({ where: { userId }, create: { userId, ...data }, update: data });
 
-  await sendEmail({
-    to: email,
-    subject: `Your Compliance Tracker code: ${code}`,
-    text: otpEmailText(code),
-  });
+  // Take the sending slot BEFORE the email goes out, in one step that only one request can win.
+  // Two resends at the same moment would otherwise both pass the 30 second check.
+  if (existing) {
+    const claimed = await prisma.emailOtp.updateMany({
+      where: { userId, sentAt: existing.sentAt },
+      data: { sentAt: now },
+    });
+    if (claimed.count === 0) return { ok: false, retryAfter: RESEND_COOLDOWN_SECONDS };
+  } else {
+    try {
+      await prisma.emailOtp.create({ data: { userId, ...data } });
+    } catch (error) {
+      // P2002: a parallel request created the row first.
+      if ((error as { code?: string }).code === "P2002") {
+        return { ok: false, retryAfter: RESEND_COOLDOWN_SECONDS };
+      }
+      throw error;
+    }
+  }
+
+  try {
+    await sendEmail({
+      to: email,
+      subject: `Your Compliance Tracker code: ${code}`,
+      text: otpEmailText(code),
+    });
+  } catch (error) {
+    // The email never left, so give the slot back: the user must not wait 30 seconds for nothing.
+    if (existing) {
+      await prisma.emailOtp.updateMany({
+        where: { userId, sentAt: now },
+        data: { sentAt: existing.sentAt },
+      });
+    } else {
+      await prisma.emailOtp.deleteMany({ where: { userId, sentAt: now } });
+    }
+    throw error;
+  }
+
+  // Only now does the new code replace the old one, because only now is it on its way.
+  if (existing) await prisma.emailOtp.update({ where: { userId }, data });
   return { ok: true };
 }
 

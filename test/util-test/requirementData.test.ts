@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_REQUIREMENTS, REQUIREMENTS } from "@/prisma/requirementData";
 
+describe("the requirement list", () => {
+  it("holds the 25 requirements the spec promises", () => {
+    expect(REQUIREMENTS).toHaveLength(25);
+  });
+});
+
 describe("requirement data", () => {
   it("has no two rows with the same category and name, which the upsert key would merge", () => {
     const keys = REQUIREMENTS.map((row) => `${row.category}|${row.name}`);

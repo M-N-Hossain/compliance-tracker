@@ -525,3 +525,107 @@ test.describe("the documents filter chips", () => {
     await expect(page.getByText("No documents match this filter.")).toBeVisible();
   });
 });
+
+// A date some days from today, as the plain text the database column takes.
+function dayFromToday(days: number) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// A confirmed document on one of the company's own checklist items, with a given expiry date.
+async function confirmedDocument(
+  companyId: number,
+  type: string,
+  itemIndex: number,
+  expiry: string | null,
+) {
+  const { rows } = await pool.query(
+    `SELECT t.id FROM "RequirementTemplate" t JOIN "Company" c ON c.category = t.category
+     WHERE c.id = $1 ORDER BY t.id LIMIT 1 OFFSET $2`,
+    [companyId, itemIndex],
+  );
+  await pool.query(
+    'INSERT INTO "Document" ("companyId","fileUrl","extractedType","requirementTemplateId","expiryDate") VALUES ($1,$2,$3,$4,$5)',
+    [companyId, `company-${companyId}/${type}.pdf`, type, rows[0].id, expiry],
+  );
+}
+
+test.describe("the expiring filter and the deadline pills", () => {
+  test("list expiring and expired documents, and mark each row", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    await confirmedDocument(companyId, "Soon Certificate", 0, dayFromToday(10));
+    await confirmedDocument(companyId, "Old Certificate", 1, dayFromToday(-5));
+    await confirmedDocument(companyId, "Distant Certificate", 2, "2099-01-01");
+    await page.goto("/documents");
+
+    const chips = page.getByRole("navigation", { name: "Filter documents" });
+    await expect(chips.getByRole("link", { name: "Expiring or expired 2" })).toBeVisible();
+
+    // Each row carries a pill that says what its date means.
+    const row = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+    await expect(row("Soon Certificate").getByText("Expiring soon")).toBeVisible();
+    await expect(row("Old Certificate").getByText("Expired", { exact: true })).toBeVisible();
+    await expect(row("Distant Certificate").getByText("Valid")).toBeVisible();
+
+    await chips.getByRole("link", { name: "Expiring or expired 2" }).click();
+    await expect(page.getByText("Soon Certificate")).toBeVisible();
+    await expect(page.getByText("Old Certificate")).toBeVisible();
+    await expect(page.getByText("Distant Certificate")).toHaveCount(0);
+  });
+});
+
+test.describe("the redesigned header, dashboard and edit buttons", () => {
+  test("the header is brand green and marks the current page", async ({ page }) => {
+    await setUpCompany(page);
+    const header = page.getByRole("banner");
+    await expect(header).toHaveCSS("background-color", "rgb(11, 93, 87)");
+    await expect(header.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("the dashboard shows the progress bar and the most urgent items first", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    // The first checklist item is expired, so it must lead the attention list.
+    await confirmedDocument(companyId, "Expired Thing", 0, dayFromToday(-3));
+    await page.goto("/dashboard");
+
+    const bar = page.getByRole("progressbar", { name: "Checklist covered" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.getByText("Checklist covered").first()).toBeVisible();
+
+    const attention = page.locator("section", {
+      has: page.getByRole("heading", { name: "Needs your attention" }),
+    });
+    const items = attention.getByRole("listitem");
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toContainText("Expired");
+    // The full checklist below still lists everything.
+    await expect(page.getByRole("heading", { name: "Your compliance checklist" })).toBeVisible();
+  });
+
+  test("Save, Cancel and Delete are 32px tall", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    await confirmedDocument(companyId, "Slim Certificate", 0, null);
+    await page.goto("/documents");
+    await page.getByRole("button", { name: "Edit: Confirm Slim Certificate" }).click();
+
+    const form = page.getByRole("form", { name: "Confirm Slim Certificate" });
+    for (const name of ["Saved", "Cancel", "Delete"]) {
+      const box = await form.getByRole("button", { name }).boundingBox();
+      expect(box?.height, `${name} button height`).toBeCloseTo(32, 0);
+    }
+  });
+});
+
+test.describe("the login page", () => {
+  test("shows the split-screen look", async ({ page }) => {
+    await page.goto("/login");
+    await expect(
+      page.getByText("Know which certificates expire, before an inspector asks."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  });
+});

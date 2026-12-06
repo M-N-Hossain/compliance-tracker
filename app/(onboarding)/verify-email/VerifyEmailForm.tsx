@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import SignupSteps from "@/components/auth/signupSteps";
 import { authStyles as ui } from "@/components/auth/styles";
 import { SERVER_ERROR_MESSAGE } from "@/utils/authMessages";
-import { OTP_LENGTH } from "@/utils/otp";
+import { OTP_LENGTH, RESEND_COOLDOWN_SECONDS } from "@/utils/otp";
 
 const NETWORK_MESSAGE = "Could not reach the server. Please try again.";
 
@@ -63,7 +63,7 @@ export function VerifyEmailForm({ email, initialWait }: { email: string; initial
         return;
       }
       setCode("");
-      setWait(30);
+      setWait(RESEND_COOLDOWN_SECONDS);
       setNotice("A new code is on its way. The old one no longer works.");
     } catch {
       setError(NETWORK_MESSAGE);

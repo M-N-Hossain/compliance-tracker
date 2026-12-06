@@ -28,6 +28,8 @@ export async function sendEmail(mail: { to: string; subject: string; text: strin
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    // Without a limit, a provider that never answers would hang sign-up for ever.
+    signal: AbortSignal.timeout(10_000),
     body: JSON.stringify({
       from: process.env.EMAIL_FROM ?? "Compliance Tracker <onboarding@resend.dev>",
       to: [mail.to],

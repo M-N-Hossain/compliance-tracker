@@ -9,6 +9,7 @@ import {
   RESEND_COOLDOWN_SECONDS,
   resendWaitSeconds,
   wrongCodeMessage,
+  waitMessage,
 } from "@/utils/otp";
 
 // Synthetic values only.
@@ -95,6 +96,8 @@ describe("wrongCodeMessage", () => {
   it("says how many tries are left, and asks for a new code at zero", () => {
     expect(wrongCodeMessage(4)).toBe("That code is not right. 4 tries left.");
     expect(wrongCodeMessage(1)).toBe("That code is not right. 1 try left.");
-    expect(wrongCodeMessage(0)).toContain("Send a new one");
+    expect(wrongCodeMessage(0)).toContain("send a new one");
+    expect(waitMessage(45)).toContain("45 seconds");
+    expect(waitMessage(540)).toContain("9 minutes");
   });
 });

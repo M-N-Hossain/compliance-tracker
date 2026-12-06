@@ -3,7 +3,7 @@ import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/prisma";
 import { r2, R2_BUCKET } from "@/lib/r2";
-import { checklistCategories } from "@/utils/category";
+import { visibleTemplates } from "@/utils/category";
 import { parseConfirmPayload } from "@/utils/confirmPayload";
 import { syncPendingRequirement } from "@/lib/pendingRequirements";
 
@@ -60,12 +60,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: "Set up your company first" }, { status: 400 });
     }
     const template = await prisma.requirementTemplate.findFirst({
-      where: {
-        id: templateId,
-        category: { in: checklistCategories(company.category) },
-        // A retired item may not be chosen again, except the one this document already has.
-        OR: [{ retiredAt: null }, { id: document.requirementTemplateId ?? -1 }],
-      },
+      // The same rule as the dropdown, so the page never offers an item the server then refuses.
+      where: { id: templateId, ...visibleTemplates(company.category, company.id) },
     });
     if (!template) {
       return NextResponse.json({ error: "Not on your checklist" }, { status: 400 });

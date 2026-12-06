@@ -143,6 +143,22 @@ describe("DELETE /api/documents/:id", () => {
     expect(files.has(doc.fileUrl)).toBe(false);
   });
 
+  it("keeps the record and says so when the file is gone but the database step fails", async () => {
+    const user = await createCompanyUser("Db Down Co", "test_category");
+    logInAs(user);
+    const doc = await documentWithFile(user.companyId!);
+    vi.spyOn(prisma, "$transaction").mockRejectedValueOnce(new Error("database down"));
+
+    const res = await remove(doc.id);
+
+    expect(res.status).toBe(500);
+    expect(files.has(doc.fileUrl)).toBe(false);
+    expect(await prisma.document.findUnique({ where: { id: doc.id } })).not.toBeNull();
+    // Deleting a missing file is not an error, so the retry finishes the job.
+    expect((await remove(doc.id)).status).toBe(200);
+    expect(await prisma.document.findUnique({ where: { id: doc.id } })).toBeNull();
+  });
+
   it("refuses to delete a file outside the company's own folder", async () => {
     const user = await createCompanyUser("Wrong Key Co", "test_category");
     logInAs(user);

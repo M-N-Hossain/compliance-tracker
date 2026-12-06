@@ -62,7 +62,7 @@ export function otpEmailText(code: string): string {
 export const OTP_MESSAGES = {
   format: `Enter the ${OTP_LENGTH} digit code from the email.`,
   expired: "That code has expired. Send a new one.",
-  locked: "Too many wrong codes. Send a new one.",
+  locked: "Too many wrong codes. Please wait a few minutes, then send a new one.",
   missing: "There is no code waiting. Send a new one.",
   sendFailed: "We could not send the email. Please try again in a moment.",
 };
@@ -73,5 +73,9 @@ export function wrongCodeMessage(triesLeft: number): string {
 }
 
 export function waitMessage(seconds: number): string {
+  // A lock can last minutes, and "540 seconds" is hard to picture.
+  if (seconds >= 120) {
+    return `Please wait ${Math.ceil(seconds / 60)} minutes before asking for another code.`;
+  }
   return `Please wait ${seconds} seconds before asking for another code.`;
 }
