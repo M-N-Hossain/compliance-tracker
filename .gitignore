@@ -53,3 +53,5 @@ next-env.d.ts
 /.screenshots/
 # Saved branch diffs for the review stage
 /.review/
+
+AGENTS.md
