@@ -1,15 +1,18 @@
+import Link from "next/link";
 import { signOut } from "@/auth";
 
 export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
-        <span className="text-ink text-[17px] font-semibold">Compliance Tracker</span>
+        <Link href="/" className="text-ink text-[17px] font-semibold">
+          Compliance Tracker
+        </Link>
         {/* Same server action as the main header in 10b-5 */}
         <form
           action={async () => {
             "use server";
-            await signOut({ redirectTo: "/login" });
+            await signOut({ redirectTo: "/" });
           }}
         >
           <button
