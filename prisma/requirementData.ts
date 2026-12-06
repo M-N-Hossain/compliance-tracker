@@ -14,7 +14,43 @@ export type RequirementRow = {
 };
 
 export const REQUIREMENTS: RequirementRow[] = [
-  // general: shown to every company
+  // general: shown to every company. Names say when a row only applies in some cases.
+  {
+    category: "general",
+    name: "Company registration in the CVR register",
+    renewalPeriod: "one-time",
+    authority: "Danish Business Authority (Erhvervsstyrelsen)",
+    sourceUrl:
+      "https://businessindenmark.virk.dk/guidance/services-contact-point/Establish-a-business-in-Denmark/",
+  },
+  {
+    category: "general",
+    name: "VAT registration (if your sales exceed DKK 50,000 in 12 months)",
+    renewalPeriod: "register at least 8 days before you start",
+    authority: "Danish Tax Agency (Skattestyrelsen)",
+    sourceUrl: "https://skat.dk/en-us/businesses/vat/vat-what-to-do/how-to-register-your-business",
+  },
+  {
+    category: "general",
+    name: "Bookkeeping system and accounting records",
+    renewalPeriod: "keep the records for 5 years",
+    authority: "Danish Business Authority (Erhvervsstyrelsen)",
+    sourceUrl: "https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven",
+  },
+  {
+    category: "general",
+    name: "Annual report (for ApS and A/S companies)",
+    renewalPeriod: "yearly, within 6 months of the financial year end",
+    authority: "Danish Business Authority (Erhvervsstyrelsen)",
+    sourceUrl: "https://erhvervsstyrelsen.dk/vejledning-aarsrapporter",
+  },
+  {
+    category: "general",
+    name: "Employer registration and payroll reporting (if you have employees)",
+    renewalPeriod: "register before your first employee starts",
+    authority: "Danish Tax Agency (Skattestyrelsen)",
+    sourceUrl: "https://skat.dk/en-us/businesses/employees-and-pay/hiring-your-first-employee",
+  },
   {
     category: "general",
     name: "Workers' compensation insurance (if you have employees)",

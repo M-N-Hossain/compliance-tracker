@@ -15,7 +15,7 @@ curated by hand from the authorities' own pages and every row links its source.
 ## Acceptance criteria
 
 1. Given the seed has run, when the table is read, then it holds the rows of `prisma/requirementData.ts`:
-   20 rows in 6 categories (the universal one, food, digital service, data collecting service,
+   25 rows in 6 categories (the universal one, food, digital service, data collecting service,
    physical product, installation trade), each with an authority and an https source link.
 2. Given an old dummy row that no document uses, when the seed runs, then it is deleted.
 3. Given an old dummy row that a document uses, when the seed runs, then it is kept and retired, and
@@ -56,7 +56,7 @@ changed or removed by the migration. The seed then deletes unused dummy rows and
 ## Evidence and review
 
 - **Tests (2026-12-06):** `npm run check`, 156 unit and 87 database tests, and 30 browser tests pass.
-- **Sources:** all 15 distinct URLs were opened and answered 200 on 2026-12-06. The rules were
+- **Sources:** all 20 distinct URLs were opened and answered 200 on 2026-12-06. The rules were
   summarised from search results of the official sites, not from the full legal texts.
 - **Limits:** the requirements are a careful starting list, not legal advice, and some apply only
   in some cases (employees, e-commerce, packaging). Their names say so where the page does. The
