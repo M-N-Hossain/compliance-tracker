@@ -42,6 +42,9 @@ export default defineConfig({
       // Auth.js refuses to run unless told to trust the Host header.
       AUTH_TRUST_HOST: "true",
       NEXT_TELEMETRY_DISABLED: "1",
+      // Empty on purpose: a real key in .env must never make a test send a real email.
+      // Next.js does not override a variable that is already set, even to an empty string.
+      RESEND_API_KEY: "",
       // Loads the network block inside the app's server too.
       NODE_OPTIONS: "--import=./test/support/block-server-network.mjs",
     },

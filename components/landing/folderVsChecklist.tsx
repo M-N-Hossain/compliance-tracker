@@ -10,7 +10,10 @@ const LOOSE_FILES = [
 
 export default function FolderVsChecklist({ rows }: { rows: ExampleRow[] }) {
   return (
-    <section className="mx-auto grid max-w-5xl gap-4 px-6 py-20 md:grid-cols-2">
+    <section
+      id="why-it-matters"
+      className="mx-auto grid max-w-5xl scroll-mt-20 gap-4 px-6 py-20 md:grid-cols-2"
+    >
       <div className="border-field rounded-2xl border border-dashed p-6">
         <h2 className="text-2xl font-semibold">A folder of files</h2>
         <p className="text-muted mt-1">Which one is current? What is not there at all?</p>

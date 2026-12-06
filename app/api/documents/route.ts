@@ -97,7 +97,8 @@ export async function POST(req: Request) {
     // No category yet (setup unfinished) -> empty list -> always "NONE".
     const templates = company.category
       ? await prisma.requirementTemplate.findMany({
-          where: { category: { in: checklistCategories(company.category) } },
+          // Retired items are left out, so the AI never suggests an item that is being phased out.
+          where: { category: { in: checklistCategories(company.category) }, retiredAt: null },
           select: { id: true, name: true },
         })
       : [];

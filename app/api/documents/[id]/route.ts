@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/currentUser";
 import { prisma } from "@/lib/prisma";
-import { checklistCategories } from "@/utils/category";
+import { r2, R2_BUCKET } from "@/lib/r2";
+import { visibleTemplates } from "@/utils/category";
 import { parseConfirmPayload } from "@/utils/confirmPayload";
 import { syncPendingRequirement } from "@/lib/pendingRequirements";
 
@@ -58,10 +60,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: "Set up your company first" }, { status: 400 });
     }
     const template = await prisma.requirementTemplate.findFirst({
-      where: {
-        id: templateId,
-        category: { in: checklistCategories(company.category) },
-      },
+      // The same rule as the dropdown, so the page never offers an item the server then refuses.
+      where: { id: templateId, ...visibleTemplates(company.category, company.id) },
     });
     if (!template) {
       return NextResponse.json({ error: "Not on your checklist" }, { status: 400 });
@@ -89,4 +89,72 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     id: updated.id,
     requirementTemplateId: updated.requirementTemplateId,
   });
+}
+
+// DELETE /api/documents/:id
+// Removes the file from R2 and the record from the database. It cannot be undone.
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Not logged in" }, { status: 401 });
+  }
+  const company = user.company;
+  if (!company) {
+    return NextResponse.json({ error: "Set up your company first" }, { status: 400 });
+  }
+
+  const { id } = await params;
+  const documentId = Number(id);
+  if (!Number.isInteger(documentId)) {
+    return NextResponse.json({ error: "Invalid document id" }, { status: 400 });
+  }
+
+  // Same ownership check as above: not theirs and does not exist look identical.
+  const document = await prisma.document.findFirst({
+    where: { id: documentId, companyId: company.id },
+  });
+  if (!document) {
+    return NextResponse.json({ error: "Document not found" }, { status: 404 });
+  }
+
+  // Every file is stored under its company's folder. A key outside it means the record is wrong,
+  // and deleting whatever it points at could remove another company's file.
+  if (!document.fileUrl.startsWith(`company-${company.id}/`)) {
+    console.error("Refused to delete a document whose file is outside its company's folder:", {
+      documentId: document.id,
+    });
+    return NextResponse.json({ error: "Could not delete this document." }, { status: 500 });
+  }
+
+  // The file goes first, then the record. R2 treats deleting a missing file as success, so if
+  // the second step fails, trying again finishes the job. The other order could leave a record
+  // whose file is gone, and "View PDF" would break with no way to clean it up.
+  try {
+    await r2.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: document.fileUrl }));
+  } catch (err) {
+    console.error("Deleting the file from storage failed:", (err as Error)?.name);
+    return NextResponse.json(
+      { error: "Could not delete the file. Nothing was removed, please try again." },
+      { status: 502 },
+    );
+  }
+
+  try {
+    await prisma.$transaction([
+      // A request still waiting for an admin exists only because of this document. A decided one
+      // stays as a record, and its link to the document is cleared by the database.
+      prisma.pendingRequirement.deleteMany({
+        where: { documentId: document.id, status: "PENDING_REVIEW" },
+      }),
+      prisma.document.delete({ where: { id: document.id } }),
+    ]);
+  } catch (err) {
+    console.error("Deleting the document record failed:", (err as Error)?.name);
+    return NextResponse.json(
+      { error: "The file was removed but the record was not. Please try again." },
+      { status: 500 },
+    );
+  }
+
+  return NextResponse.json({ ok: true });
 }

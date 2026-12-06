@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { authStyles as ui } from "@/components/auth/styles";
 import { loginErrorMessage } from "@/utils/authMessages";
 
 export default function LoginPage() {
@@ -30,25 +31,20 @@ export default function LoginPage() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="border-line flex w-full max-w-105 flex-col gap-4 rounded-xl border bg-white p-8"
-    >
+    <form onSubmit={handleSubmit} className={ui.form}>
       <div>
-        <h1 className="text-[26px] font-semibold">Log in</h1>
-        <p className="text-muted mt-1.5">
-          See what&apos;s covered and what&apos;s about to expire.
-        </p>
+        <h1 className={ui.heading}>Welcome back</h1>
+        <p className={ui.lead}>See what&apos;s covered and what&apos;s about to expire.</p>
       </div>
 
       {/* role="alert": screen readers announce it the moment it appears */}
       {error && (
-        <p role="alert" className="bg-bad-soft text-bad rounded-lg px-3 py-2.5 text-sm">
+        <p role="alert" className={ui.error}>
           {error}
         </p>
       )}
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         Email
         <input
           type="email"
@@ -56,11 +52,11 @@ export default function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
+          className={ui.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         Password
         <input
           type="password"
@@ -68,21 +64,17 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
+          className={ui.field}
         />
       </label>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="bg-brand hover:bg-brand-dark min-h-11 rounded-lg font-medium text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={loading} className={ui.primary}>
         {loading ? "Logging in..." : "Log in"}
       </button>
 
-      <p className="text-muted text-center text-sm">
+      <p className={ui.footer}>
         New here?{" "}
-        <Link href="/register" className="text-brand hover:text-brand-dark font-medium">
+        <Link href="/register" className={ui.link}>
           Create an account
         </Link>
       </p>

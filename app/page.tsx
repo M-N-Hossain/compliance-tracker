@@ -17,7 +17,11 @@ export default async function LandingPage() {
   return (
     // globals.css never hands the loaded Plex fonts to Tailwind. Applied here only,
     // because changing the other screens is outside spec 008.
-    <div className="font-(family-name:--font-plex-sans) [--font-mono:var(--font-plex-mono)]">
+    <div
+      id="top"
+      data-smooth-scroll
+      className="font-(family-name:--font-plex-sans) [--font-mono:var(--font-plex-mono)]"
+    >
       <LandingHeader loggedIn={loggedIn} />
       <main>
         <Hero loggedIn={loggedIn} />

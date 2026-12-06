@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/company/classify/route";
 import { auth } from "@/auth";
+import { isEmailVerified } from "@/lib/otp";
 import { prisma } from "@/lib/prisma";
 import { scriptGeminiAnswer, scriptGeminiFailure } from "@/test/support/fakes/gemini";
 
@@ -10,6 +11,8 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { requirementTemplate: { findMany: vi.fn() } },
 }));
+// The verified-email check has its own tests. Here the user always passes it.
+vi.mock("@/lib/otp", () => ({ isEmailVerified: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/gemini", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/gemini")>()),
   generateWithRetry: vi.fn(),
@@ -44,6 +47,24 @@ afterEach(() => {
 });
 
 describe("POST /api/company/classify", () => {
+  it("answers 403 to an unverified user, and never asks Gemini", async () => {
+    vi.mocked(isEmailVerified).mockResolvedValueOnce(false);
+
+    const response = await classify();
+
+    expect(response.status).toBe(403);
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it("offers only active categories, so a retired item cannot make an empty checklist", async () => {
+    scriptGeminiFailure("any");
+    await classify();
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ retiredAt: null }) }),
+    );
+  });
+
   it("answers 502 with the categories when Gemini throws a 429", async () => {
     scriptGeminiFailure("quota used up");
 

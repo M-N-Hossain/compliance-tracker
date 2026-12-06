@@ -9,12 +9,12 @@ type Props = {
 
 export default function SiteHeader({ links }: Props) {
   return (
-    <header className="border-line border-b bg-white">
+    <header className="bg-brand text-white">
       <nav
         aria-label="Main"
-        className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6"
+        className="flex min-h-16 flex-wrap items-center justify-between gap-3 px-6 md:px-12"
       >
-        <Link href="/" className="text-ink text-[17px] font-semibold">
+        <Link href="/" className="text-[17px] font-semibold">
           Compliance Tracker
         </Link>
 
@@ -35,7 +35,7 @@ export default function SiteHeader({ links }: Props) {
           >
             <button
               type="submit"
-              className="border-line text-body hover:bg-canvas ml-2 rounded-md border bg-white px-3.5 py-2.5"
+              className="ml-2 rounded-md border border-white/40 px-3.5 py-2.5 hover:bg-white/10"
             >
               Sign out
             </button>

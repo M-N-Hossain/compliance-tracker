@@ -22,15 +22,21 @@ export async function createCompanyUser(name: string, category: string) {
     data: { name, description: `${name} is made up for tests.`, category },
   });
   return prisma.user.create({
-    data: { email: `${company.id}@example.test`, passwordHash: "fake", companyId: company.id },
+    data: {
+      email: `${company.id}@example.test`,
+      passwordHash: "fake",
+      companyId: company.id,
+      emailVerifiedAt: new Date(),
+    },
     include: { company: true },
   });
 }
 
 // A user with no company yet, or an admin, depending on the flag.
-export function createUserWithoutCompany(email: string, isAdmin = false) {
+// Verified unless a test says otherwise, because most tests are not about the email check.
+export function createUserWithoutCompany(email: string, isAdmin = false, verified = true) {
   return prisma.user.create({
-    data: { email, passwordHash: "fake", isAdmin },
+    data: { email, passwordHash: "fake", isAdmin, emailVerifiedAt: verified ? new Date() : null },
     include: { company: true },
   });
 }

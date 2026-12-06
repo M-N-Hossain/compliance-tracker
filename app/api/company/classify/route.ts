@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Type } from "@google/genai";
 import { auth } from "@/auth";
+import { isEmailVerified } from "@/lib/otp";
 import { prisma } from "@/lib/prisma";
 import { generateWithRetry, MODELS } from "@/lib/gemini";
 import { GENERAL_CATEGORY } from "@/utils/category";
@@ -9,6 +10,11 @@ export async function POST(request: Request) {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Not logged in." }, { status: 401 });
+  }
+
+  // The model call costs money, so an unverified address may not trigger it.
+  if (!(await isEmailVerified(Number(session.user?.id)))) {
+    return NextResponse.json({ error: "Verify your email first." }, { status: 403 });
   }
 
   const { description } = await request.json();
@@ -21,7 +27,8 @@ export async function POST(request: Request) {
 
   const rows = await prisma.requirementTemplate.findMany({
     // "general" is not a kind of business, so Gemini must never pick it.
-    where: { category: { not: GENERAL_CATEGORY } },
+    // Retired rows do not count: a category with only retired items would give an empty checklist.
+    where: { category: { not: GENERAL_CATEGORY }, retiredAt: null },
     distinct: ["category"],
     select: { category: true },
   });

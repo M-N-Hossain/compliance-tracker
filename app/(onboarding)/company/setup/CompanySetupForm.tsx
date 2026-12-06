@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import SignupSteps from "@/components/auth/signupSteps";
+import { authStyles as ui } from "@/components/auth/styles";
 import { formatCategory } from "@/utils/category";
 
 const FALLBACK_MESSAGE =
@@ -92,27 +94,28 @@ export function CompanySetupForm() {
               handleConfirm();
             }
       }
-      className="border-line flex w-full max-w-140 flex-col gap-4.5 rounded-xl border bg-white p-8"
+      className={ui.form}
     >
+      <SignupSteps current={3} />
       <div>
-        <p className="text-muted font-mono text-xs tracking-wider uppercase">Step 2 of 2</p>
-        <h1 className="text-[26px] font-semibold">Set up your company</h1>
-        <p className="text-muted mt-1.5">
+        <p className={ui.eyebrow}>Step 3 of 3</p>
+        <h1 className={ui.heading}>Set up your company</h1>
+        <p className={ui.lead}>
           Your business type decides which certificates go on your checklist.
         </p>
       </div>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         Company name
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
+          className={ui.field}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
+      <label className={ui.label}>
         What does your company do?
         <textarea
           value={description}
@@ -123,25 +126,21 @@ export function CompanySetupForm() {
           }}
           rows={3}
           required
-          className="border-field resize-y rounded-lg border bg-white px-3 py-2.5 font-normal"
+          className={ui.textarea}
         />
       </label>
 
       {phase === "input" ? (
-        <button
-          type="submit"
-          disabled={loading}
-          className="border-brand text-brand hover:bg-brand-soft min-h-11 self-start rounded-lg border bg-white px-4.5 font-medium disabled:opacity-50"
-        >
+        <button type="submit" disabled={loading} className={ui.secondary}>
           {loading ? "Thinking..." : "Suggest a business type"}
         </button>
       ) : (
         <>
-          <div className="border-line/60 flex flex-col gap-1.5 border-t pt-4.5">
+          <div className="border-line flex flex-col gap-1.5 border-t pt-5">
             <label htmlFor="category" className="text-sm font-medium">
               Business type
             </label>
-            <p className="text-muted text-sm">
+            <p className={ui.hint}>
               {fallback
                 ? FALLBACK_MESSAGE
                 : "Suggested by AI from your description. Change it if it is wrong."}
@@ -150,7 +149,7 @@ export function CompanySetupForm() {
               id="category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="border-field min-h-11 rounded-lg border bg-white px-3"
+              className={ui.field}
             >
               {fallback && (
                 <option value="" disabled>
@@ -165,18 +164,14 @@ export function CompanySetupForm() {
             </select>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading || !category}
-            className="bg-brand hover:bg-brand-dark min-h-11 rounded-lg font-medium text-white disabled:opacity-50"
-          >
+          <button type="submit" disabled={loading || !category} className={ui.primary}>
             {loading ? "Creating..." : "Save and build my checklist"}
           </button>
         </>
       )}
 
       {error && (
-        <p role="alert" className="text-bad text-sm">
+        <p role="alert" className={ui.error}>
           {error}
         </p>
       )}

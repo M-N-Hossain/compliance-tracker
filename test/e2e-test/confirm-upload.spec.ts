@@ -2,6 +2,7 @@
 // Only POST /api/documents is answered in the browser, so Gemini and R2 are never called.
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { markEmailVerified } from "../support/e2e-email";
 import { Pool } from "pg";
 import { parse } from "dotenv";
 import { assertTestDatabaseUrl } from "../support/database-guard";
@@ -10,7 +11,7 @@ import { assertTestDatabaseUrl } from "../support/database-guard";
 test.use({ timezoneId: "Pacific/Honolulu" });
 
 // This item comes from the seed data, and every checklist includes it.
-const ITEM_NAME = "GDPR data processing policy";
+const ITEM_NAME = "Record of processing activities (GDPR Article 30)";
 const CARD = "Confirm the uploaded document";
 const NEW_ROW = "Confirm Unnamed document";
 
@@ -41,6 +42,9 @@ async function setUpCompany(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("fake-confirm-password");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await markEmailVerified(email);
+  await page.goto("/company/setup");
   await expect(page).toHaveURL(/\/company\/setup/);
 
   await page.getByLabel("Company name").fill("Confirm Test Company");
@@ -398,5 +402,235 @@ test.describe("confirming and editing", () => {
     await expect(page.getByRole("button", { name: "Edit: Confirm Food Safety" })).toBeVisible();
     await expect(page.getByRole("form")).toHaveCount(0);
     expect((await storedDocument(id)).extractedType).toBe("Food Safety");
+  });
+});
+
+test.describe("deleting a document", () => {
+  // The app's server cannot reach file storage in tests, so the browser answers the delete call
+  // itself and removes the row the way the real route does. The real route has its own tests.
+  async function answerDelete(page: Page, id: number) {
+    const calls: string[] = [];
+    await page.route(`**/api/documents/${id}`, async (route) => {
+      if (route.request().method() !== "DELETE") return route.continue();
+      calls.push("DELETE");
+      await pool.query('DELETE FROM "Document" WHERE id = $1', [id]);
+      await route.fulfill({ json: { ok: true } });
+    });
+    return calls;
+  }
+
+  const rowExists = async (id: number) =>
+    (await pool.query('SELECT 1 FROM "Document" WHERE id = $1', [id])).rowCount === 1;
+
+  test("a new document offers Delete where Cancel would be, and asks before deleting", async ({
+    page,
+  }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    const calls = await answerDelete(page, id);
+    await page.goto("/documents");
+
+    const row = fields(page, NEW_ROW);
+    // Nothing is saved yet, so there is no Cancel, and Delete sits right after Save.
+    await expect(row.form.getByRole("button")).toHaveText(["Save", "Delete"]);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await expect(
+      page.getByText("Delete this document and its PDF? This cannot be undone."),
+    ).toBeVisible();
+
+    // "Keep it" backs out, and nothing is sent.
+    await page.getByRole("button", { name: "Keep it" }).click();
+    await expect(page.getByText("This cannot be undone.")).toHaveCount(0);
+    expect(calls).toHaveLength(0);
+    expect(await rowExists(id)).toBe(true);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("No documents uploaded yet.")).toBeVisible();
+    expect(calls).toHaveLength(1);
+    expect(await rowExists(id)).toBe(false);
+  });
+
+  test("a saved document in edit mode shows Save, Cancel and Delete, in that order", async ({
+    page,
+  }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    await pool.query(
+      'UPDATE "Document" SET "extractedType" = $2, "requirementTemplateId" = $3 WHERE id = $1',
+      [id, "Saved Certificate", await itemId()],
+    );
+    const calls = await answerDelete(page, id);
+    await page.goto("/documents");
+
+    await page.getByRole("button", { name: "Edit: Confirm Saved Certificate" }).click();
+    const row = fields(page, "Confirm Saved Certificate");
+    await expect(row.form.getByRole("button")).toHaveText(["Saved", "Cancel", "Delete"]);
+
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("Saved Certificate")).toHaveCount(0);
+    expect(calls).toHaveLength(1);
+    expect(await rowExists(id)).toBe(false);
+  });
+
+  test("a failed delete shows the server's reason and leaves the document", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    const id = await createDocument(companyId);
+    await page.route(`**/api/documents/${id}`, (route) =>
+      route.request().method() === "DELETE"
+        ? route.fulfill({
+            status: 502,
+            json: { error: "Could not delete the file. Nothing was removed, please try again." },
+          })
+        : route.continue(),
+    );
+    await page.goto("/documents");
+
+    const row = fields(page, NEW_ROW);
+    await row.form.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.getByText("Could not delete the file. Nothing was removed")).toBeVisible();
+    await expect(row.form.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(await rowExists(id)).toBe(true);
+  });
+});
+
+test.describe("the documents filter chips", () => {
+  test("show the counts and narrow the list", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    // One document nobody has confirmed, and one confirmed with a date far away.
+    await createDocument(companyId);
+    const confirmed = await createDocument(companyId);
+    await pool.query(
+      'UPDATE "Document" SET "extractedType" = $2, "requirementTemplateId" = $3, "expiryDate" = $4 WHERE id = $1',
+      [confirmed, "Far Away Certificate", await itemId(), "2099-01-01"],
+    );
+    await page.goto("/documents");
+
+    const chips = page.getByRole("navigation", { name: "Filter documents" });
+    await expect(chips.getByRole("link", { name: "All 2" })).toBeVisible();
+    await expect(chips.getByRole("link", { name: "Not confirmed 1" })).toBeVisible();
+    await expect(chips.getByRole("link", { name: "Expiring or expired 0" })).toBeVisible();
+
+    await chips.getByRole("link", { name: "Not confirmed 1" }).click();
+    await expect(page.getByText("Not confirmed yet")).toBeVisible();
+    await expect(page.getByText("Far Away Certificate")).toHaveCount(0);
+
+    await chips.getByRole("link", { name: "Expiring or expired 0" }).click();
+    await expect(page.getByText("No documents match this filter.")).toBeVisible();
+  });
+});
+
+// A date some days from today, as the plain text the database column takes.
+function dayFromToday(days: number) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// A confirmed document on one of the company's own checklist items, with a given expiry date.
+async function confirmedDocument(
+  companyId: number,
+  type: string,
+  itemIndex: number,
+  expiry: string | null,
+) {
+  const { rows } = await pool.query(
+    `SELECT t.id FROM "RequirementTemplate" t JOIN "Company" c ON c.category = t.category
+     WHERE c.id = $1 AND t."retiredAt" IS NULL ORDER BY t.id LIMIT 1 OFFSET $2`,
+    [companyId, itemIndex],
+  );
+  await pool.query(
+    'INSERT INTO "Document" ("companyId","fileUrl","extractedType","requirementTemplateId","expiryDate") VALUES ($1,$2,$3,$4,$5)',
+    [companyId, `company-${companyId}/${type}.pdf`, type, rows[0].id, expiry],
+  );
+}
+
+test.describe("the expiring filter and the deadline pills", () => {
+  test("list expiring and expired documents, and mark each row", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    await confirmedDocument(companyId, "Soon Certificate", 0, dayFromToday(10));
+    await confirmedDocument(companyId, "Old Certificate", 1, dayFromToday(-5));
+    await confirmedDocument(companyId, "Distant Certificate", 2, "2099-01-01");
+    await page.goto("/documents");
+
+    const chips = page.getByRole("navigation", { name: "Filter documents" });
+    await expect(chips.getByRole("link", { name: "Expiring or expired 2" })).toBeVisible();
+
+    // Each row carries a pill that says what its date means.
+    const row = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+    await expect(row("Soon Certificate").getByText("Expiring soon")).toBeVisible();
+    await expect(row("Old Certificate").getByText("Expired", { exact: true })).toBeVisible();
+    await expect(row("Distant Certificate").getByText("Valid")).toBeVisible();
+
+    await chips.getByRole("link", { name: "Expiring or expired 2" }).click();
+    await expect(page.getByText("Soon Certificate")).toBeVisible();
+    await expect(page.getByText("Old Certificate")).toBeVisible();
+    await expect(page.getByText("Distant Certificate")).toHaveCount(0);
+  });
+});
+
+test.describe("the redesigned header, dashboard and edit buttons", () => {
+  test("the header is brand green and marks the current page", async ({ page }) => {
+    await setUpCompany(page);
+    const header = page.getByRole("banner");
+    await expect(header).toHaveCSS("background-color", "rgb(11, 93, 87)");
+    await expect(header.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("the dashboard shows the progress bar and the most urgent items first", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    // The first checklist item is expired, so it must lead the attention list.
+    await confirmedDocument(companyId, "Expired Thing", 0, dayFromToday(-3));
+    await page.goto("/dashboard");
+
+    const bar = page.getByRole("progressbar", { name: "Checklist covered" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.getByText("Checklist covered").first()).toBeVisible();
+
+    const attention = page.locator("section", {
+      has: page.getByRole("heading", { name: "Needs your attention" }),
+    });
+    const items = attention.getByRole("listitem");
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toContainText("Expired");
+    // The full checklist below still lists everything.
+    await expect(page.getByRole("heading", { name: "Your compliance checklist" })).toBeVisible();
+  });
+
+  test("Save, Cancel and Delete are 32px tall", async ({ page }) => {
+    const companyId = await setUpCompany(page);
+    await confirmedDocument(companyId, "Slim Certificate", 0, null);
+    await page.goto("/documents");
+    await page.getByRole("button", { name: "Edit: Confirm Slim Certificate" }).click();
+
+    const form = page.getByRole("form", { name: "Confirm Slim Certificate" });
+    for (const name of ["Saved", "Cancel", "Delete"]) {
+      const box = await form.getByRole("button", { name }).boundingBox();
+      expect(box?.height, `${name} button height`).toBeCloseTo(32, 0);
+    }
+  });
+});
+
+test.describe("the login page", () => {
+  test("shows the split-screen look", async ({ page }) => {
+    await page.goto("/login");
+    await expect(
+      page.getByText("Know which certificates expire, before an inspector asks."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+    // The brand panel beside the form is what makes it split-screen.
+    await expect(page.locator("aside")).toHaveCSS("background-color", "rgb(11, 93, 87)");
+    await expect(
+      page.locator("aside").getByRole("link", { name: "Compliance Tracker" }),
+    ).toBeVisible();
   });
 });

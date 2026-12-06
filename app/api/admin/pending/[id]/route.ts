@@ -77,11 +77,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // c) Where the new checklist item lives.
     const category = scope === "general" ? GENERAL_CATEGORY : pending.category;
 
-    // d) Find it or create it. If it already exists, the admin's
-    //    renewalPeriod is ignored ("update: {}" changes nothing).
+    // d) Find it or create it. If it already exists, the admin's renewalPeriod is ignored.
+    //    A retired row comes back: the admin just approved it, so companies should see it.
     const template = await tx.requirementTemplate.upsert({
       where: { category_name: { category, name } },
-      update: {},
+      update: { retiredAt: null },
       create: { category, name, renewalPeriod },
     });
 
