@@ -103,6 +103,27 @@ test.describe("section links and the Back button", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  test("a Ctrl click or a middle click opens a new page and leaves this one alone", async ({
+    page,
+  }) => {
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const scrolled = await page.evaluate(() => window.scrollY);
+    const link = mainNav(page).getByRole("link", { name: "How it works" });
+
+    for (const click of [{ modifiers: ["Control" as const] }, { button: "middle" as const }]) {
+      const opened = page.context().waitForEvent("page");
+      await link.click(click);
+      const newPage = await opened;
+      // The page event fires while the new tab is still about:blank, so wait for its address.
+      await newPage.waitForURL(/#how-it-works$/);
+      await newPage.close();
+
+      // Compared by value: a plain click would have scrolled the section into view and set the hash.
+      expect(page.url()).not.toContain("#");
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    }
+  });
+
   test("the address bar shows the section and it is on screen", async ({ page }) => {
     await mainNav(page).getByRole("link", { name: "How it works" }).click();
 

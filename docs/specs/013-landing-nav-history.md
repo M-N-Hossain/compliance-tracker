@@ -1,6 +1,6 @@
 # 013: One Back click leaves the landing page, however many section links were clicked
 
-**Status:** tested
+**Status:** building
 
 **Type:** slice
 
@@ -102,6 +102,7 @@ this problem, and Back is the one control people expect to work.
 - Tests: browser: a Ctrl+click and a middle click on a header link leave this page's URL and
   scroll position as they were, and the browser opens the link in a new page (criterion 5)
 - Commit: `test: a Ctrl or middle click on a section link leaves this page alone`
+- Done: yes
 
 ### Criteria to steps
 
