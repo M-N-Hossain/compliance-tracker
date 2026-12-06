@@ -108,7 +108,7 @@ export function CompanySetupForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="border-field min-h-11 rounded-lg border px-3 font-normal"
+          className="border-field min-h-11 rounded-lg border bg-white px-3 font-normal"
         />
       </label>
 
@@ -123,7 +123,7 @@ export function CompanySetupForm() {
           }}
           rows={3}
           required
-          className="border-field resize-y rounded-lg border px-3 py-2.5 font-normal"
+          className="border-field resize-y rounded-lg border bg-white px-3 py-2.5 font-normal"
         />
       </label>
 
@@ -150,7 +150,7 @@ export function CompanySetupForm() {
               id="category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="border-field min-h-11 rounded-lg border bg-white px-2.5"
+              className="border-field min-h-11 rounded-lg border bg-white px-3"
             >
               {fallback && (
                 <option value="" disabled>

@@ -35,7 +35,7 @@ export default function SiteHeader({ links }: Props) {
           >
             <button
               type="submit"
-              className="border-line text-body hover:bg-canvas ml-2 rounded-md border px-3.5 py-2.5"
+              className="border-line text-body hover:bg-canvas ml-2 rounded-md border bg-white px-3.5 py-2.5"
             >
               Sign out
             </button>
