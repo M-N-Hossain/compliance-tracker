@@ -41,4 +41,4 @@ Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526
 
 No findings in this round.
 
-Round 2 is not closed yet: /review-changes still has to show the developer the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.
+Closed: 2026-12-06, commit 3b77f9b. The developer read the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.

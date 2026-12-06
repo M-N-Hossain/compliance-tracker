@@ -66,4 +66,4 @@ Date: 2026-12-06. Commit: c89b8e1. Reviewed only the changes since round 1 (1526
 | F35 | nit      | app/(onboarding)/verify-email/VerifyEmailForm.tsx        | Check that a long retryAfter from a lock is not treated as the 30 second cooldown. Checked: the form sets its countdown from retryAfter.                                                                         | Bug                 | declined: nit                                  |
 | F36 | nit      | lib/email.ts, app/api/company/route.ts                   | No test for the email timeout path or for the 401 on a missing user.                                                                                                                                             | Spec                | declined: nit (the timeout path is now tested) |
 
-Round 2 is not closed yet: /review-changes still has to show the developer the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.
+Closed: 2026-12-06, commit 3b77f9b. The developer read the fix diff. Tests after the fixes: 277 Vitest and 39 browser tests pass, `npm run check` is clean.

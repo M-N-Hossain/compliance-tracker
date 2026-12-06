@@ -1,6 +1,6 @@
 # 010: Real Danish requirements instead of dummy data
 
-**Status:** tested
+**Status:** reviewed
 
 **Type:** slice
 
@@ -62,5 +62,5 @@ changed or removed by the migration. The seed then deletes unused dummy rows and
   in some cases (employees, e-commerce, packaging). Their names say so where the page does. The
   dev and production databases get the data when the `migrate` service runs the seed; the dev
   database was not migrated by Claude. Retiring was tested on the test database only.
-- **Review (2026-12-06):** round 1 of /review-changes ran on the whole branch (specs 009 to 012 together): 21 findings, 18 fixed in 0b53be1, 3 declined, none sent to an issue. Round 2 has not run, so the status stays `tested`. Details: docs/evidence/010-real-danish-requirements.md.
-- **Review round 2 (2026-12-06):** 15 findings across the four specs: 10 fixed (in d357ae7 and d2b6de8), 5 declined nits, none sent to an issue. Round 2 is not closed, so the status stays `tested`.
+- **Review (2026-12-06):** round 1 of /review-changes ran on the whole branch (specs 009 to 012 together): 21 findings, 18 fixed in 0b53be1, 3 declined, none sent to an issue. Details: docs/evidence/010-real-danish-requirements.md.
+- **Review round 2 (2026-12-06):** 15 findings across the four specs: 10 fixed (in d357ae7 and d2b6de8), 5 declined nits, none sent to an issue. Round 2 closed 2026-12-06 after the developer read the fix diff.
