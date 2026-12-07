@@ -86,3 +86,22 @@ Date: 2026-12-06. Commit: e3b261e.
 | F8  | nit      | docs/specs/013-landing-nav-history.md:44              | The security checklist says "two client components", but a third (`sectionLink.tsx`) was added.                                                                              | Spec      | declined: nit                                               |
 | F9  | nit      | docs/specs/013-landing-nav-history.md (Limits bullet) | The Limits bullet has long lines.                                                                                                                                            | Spec      | declined: nit                                               |
 | F10 | nit      | test/e2e-test/landing.spec.ts (criterion 6 test)      | Repeats `goto("/login")`, which `beforeEach` already did.                                                                                                                    | Spec      | declined: nit                                               |
+
+### Round 2
+
+Date: 2026-12-07. Commit: 30465c1.
+
+| Review   | Result                                                                      |
+| -------- | --------------------------------------------------------------------------- |
+| Spec     | ran (review-code subagent)                                                  |
+| Bug      | ran (/code-review medium, e3b261e..HEAD)                                    |
+| Security | ran (/security-review rules, one subagent on the round 2 diff). No finding. |
+
+| #   | Severity | File and line                                    | Finding                                                                                                                             | Source    | Decision      |
+| --- | -------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------- |
+| F11 | minor    | test/e2e-test/landing.spec.ts:109                | The scroll position is read right after `scrollTo` on a page that scrolls smoothly, so the test could fail at random. Not seen yet. | Spec, Bug | issue #52     |
+| F12 | minor    | docs/specs/013-landing-nav-history.md:3          | Status is tested while `npm run check` is recorded as failed, on a local file that is not in the repo.                              | Spec      | issue #53     |
+| F13 | nit      | test/e2e-test/landing.spec.ts:117                | The Ctrl click test does not wait for hydration, so it could pass on the plain anchor without the click handler.                    | Bug       | issue #52     |
+| F14 | nit      | test/e2e-test/landing.spec.ts:113                | The test hardcodes `Control`, so it would fail on macOS. CI runs on Linux.                                                          | Bug       | declined: nit |
+| F15 | nit      | docs/specs/013-landing-nav-history.md:135        | The review line still says "1 to fix", but Step 4 is done.                                                                          | Spec      | declined: nit |
+| F16 | nit      | docs/evidence/013-landing-nav-history.md (table) | A unit test name in the criteria table is cut short.                                                                                | Spec      | declined: nit |

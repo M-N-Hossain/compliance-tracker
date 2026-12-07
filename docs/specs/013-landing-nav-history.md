@@ -1,6 +1,6 @@
 # 013: One Back click leaves the landing page, however many section links were clicked
 
-**Status:** tested
+**Status:** reviewed
 
 **Type:** slice
 
@@ -132,6 +132,6 @@ this problem, and Back is the one control people expect to work.
   `.github/modernize/`. Cmd click is proven only for the decision function. Criteria 2 and 6 also
   passed on the old links, so they only guard against a regression. In the browser, middle and Cmd
   click were not run, and Back was sent by script, not the button.
-- **Review:** round 1 ran on 2026-12-06 (commit e3b261e): 10 findings. 1 to fix (F2, Step 4),
-  1 sent to issue #51, 8 declined.
+- **Review:** 2 rounds, 16 findings: 1 fixed (F2, Step 4), 4 sent to issues (#51, #52, #53),
+  11 declined. Round 2 ran on 2026-12-07 (commit 30465c1).
 - Details: docs/evidence/013-landing-nav-history.md.
