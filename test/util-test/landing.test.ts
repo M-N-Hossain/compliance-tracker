@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { REQUIREMENTS } from "@/prisma/requirementData";
-import { BUSINESS_TYPES, exampleRows, NAV_SECTIONS } from "@/utils/landing";
+import { BUSINESS_TYPES, exampleRows, isPlainLeftClick, NAV_SECTIONS } from "@/utils/landing";
 import { getStatus } from "@/utils/status";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -86,5 +86,36 @@ describe("NAV_SECTIONS", () => {
   it("has the top and closing targets that the brand link and the page end use", () => {
     expect(source).toContain('id="top"');
     expect(source).toContain('id="get-started"');
+  });
+});
+
+describe("isPlainLeftClick", () => {
+  // A left click with nothing held down and nobody else having handled it.
+  const plain = {
+    button: 0,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    altKey: false,
+    defaultPrevented: false,
+  };
+
+  it("takes over an ordinary left click", () => {
+    expect(isPlainLeftClick(plain)).toBe(true);
+  });
+
+  it("leaves a click with a modifier key to the browser (new tab, new window, download)", () => {
+    for (const key of ["ctrlKey", "metaKey", "shiftKey", "altKey"] as const) {
+      expect(isPlainLeftClick({ ...plain, [key]: true }), key).toBe(false);
+    }
+  });
+
+  it("leaves a middle or right click to the browser", () => {
+    expect(isPlainLeftClick({ ...plain, button: 1 })).toBe(false);
+    expect(isPlainLeftClick({ ...plain, button: 2 })).toBe(false);
+  });
+
+  it("leaves a click that something else already handled", () => {
+    expect(isPlainLeftClick({ ...plain, defaultPrevented: true })).toBe(false);
   });
 });

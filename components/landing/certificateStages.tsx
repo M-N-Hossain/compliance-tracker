@@ -21,7 +21,11 @@ export default function CertificateStages({ certificate }: { certificate: Exampl
   const expiry = certificate.expiryDate ? formatDate(certificate.expiryDate) : "";
 
   return (
-    <figure id="stages" className="mx-auto max-w-5xl scroll-mt-20 px-6">
+    <figure
+      id="stages"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl scroll-mt-20 px-6 focus:outline-none"
+    >
       <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
         <div>
           <p className={stage}>1. Your PDF</p>

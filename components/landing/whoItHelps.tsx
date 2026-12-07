@@ -2,7 +2,11 @@ import { BUSINESS_TYPES } from "@/utils/landing";
 
 export default function WhoItHelps() {
   return (
-    <section id="who-its-for" className="border-line scroll-mt-20 border-y bg-white">
+    <section
+      id="who-its-for"
+      tabIndex={-1}
+      className="border-line scroll-mt-20 border-y bg-white focus:outline-none"
+    >
       <div className="mx-auto max-w-5xl px-6 py-16">
         <h2 className="text-3xl font-semibold">Who it helps</h2>
         <div className="mt-6">

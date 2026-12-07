@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { NAV_SECTIONS } from "@/utils/landing";
+import SectionLink from "./sectionLink";
 
 // A phone has no room for five links in the bar, so they open under a button.
 // It closes on a click, because the page scrolls underneath it.
@@ -26,13 +27,13 @@ export default function MobileMenu({ sections }: { sections: typeof NAV_SECTIONS
         >
           {sections.map(({ id, label }) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
-                onClick={() => setOpen(false)}
+              <SectionLink
+                id={id}
+                onNavigate={() => setOpen(false)}
                 className="text-body hover:text-ink flex min-h-11 items-center"
               >
                 {label}
-              </a>
+              </SectionLink>
             </li>
           ))}
         </ul>

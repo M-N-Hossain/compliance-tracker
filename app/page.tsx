@@ -19,8 +19,9 @@ export default async function LandingPage() {
     // because changing the other screens is outside spec 008.
     <div
       id="top"
+      tabIndex={-1}
       data-smooth-scroll
-      className="font-(family-name:--font-plex-sans) [--font-mono:var(--font-plex-mono)]"
+      className="font-(family-name:--font-plex-sans) [--font-mono:var(--font-plex-mono)] focus:outline-none"
     >
       <LandingHeader loggedIn={loggedIn} />
       <main>

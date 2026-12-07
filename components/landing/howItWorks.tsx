@@ -20,7 +20,11 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">
+    <section
+      id="how-it-works"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16 focus:outline-none"
+    >
       <h2 className="text-3xl font-semibold">How it works</h2>
       <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {STEPS.map((step, index) => (
