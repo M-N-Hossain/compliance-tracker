@@ -126,11 +126,12 @@ this problem, and Back is the one control people expect to work.
 ## Evidence and review
 
 - **Tests (2026-12-07, commit 752b4b1):** all 166 unit, 281 Vitest, 46 browser and 64 hook tests
-  pass, and the type check is clean. All 7 criteria pass.
+  pass, and the type check is clean. All 7 criteria pass. In the browser (commit b296a90), 6 pass,
+  0 fail and 1 is not run.
 - **Limits:** `npm run check` failed on this machine, only on an untracked local file under
   `.github/modernize/`. Cmd click is proven only for the decision function. Criteria 2 and 6 also
-  passed on the old links, so they only guard against a regression. /ui-test has not run on this
-  commit.
+  passed on the old links, so they only guard against a regression. In the browser, middle and Cmd
+  click were not run, and Back was sent by script, not the button.
 - **Review:** round 1 ran on 2026-12-06 (commit e3b261e): 10 findings. 1 to fix (F2, Step 4),
   1 sent to issue #51, 8 declined.
 - Details: docs/evidence/013-landing-nav-history.md.

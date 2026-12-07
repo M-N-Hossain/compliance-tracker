@@ -40,7 +40,27 @@ Notes:
   only by the unit test of the decision function.
 - Criteria 2 and 6 also pass on the old plain links, so they only guard against a regression.
 - Criterion 7: the test would also pass if nothing had focus (issue #51).
-- No browser run (/ui-test) has been made on this commit. The earlier one is replaced by this run.
+
+Browser: 2026-12-07, commit b296a90. 6 UI criteria pass, 0 fail, 1 not run.
+
+Chrome on localhost with `npm run dev`. The page to go back to was `/api/health`.
+
+| Criterion | Browser | What was seen                                                                       |
+| --------- | ------- | ----------------------------------------------------------------------------------- |
+| 1         | pass    | Three header clicks added no history entry, and one back returned to `/api/health`. |
+| 2         | pass    | The address showed the section, and its top sat below the header.                   |
+| 3         | pass    | At 502px wide: two menu clicks, menu closed, section on screen, one back left.      |
+| 4         | pass    | The logo scrolled to the top, set `/#top`, and one back returned.                   |
+| 5         | not run | Ctrl click passed (new tab, this page unmoved). Middle and Cmd click were not run.  |
+| 6         | pass    | `/#stages` opened scrolled to the section.                                          |
+| 7         | pass    | Tab after a click went to a control inside that section.                            |
+
+- Back was sent with `history.back()`, not the browser's button, because the browser tool's own
+  back command answered "Cannot find a next page in history".
+- Middle click: the browser tool cannot send it. Cmd does not exist on Windows.
+- Console on the landing page: no errors seen. Failed requests on the landing page: none seen.
+- Console on `/dashboard`: `PrismaClientKnownRequestError`, the table `public.User` does not
+  exist. The development database volume was new and had no migrations applied.
 
 ## Review
 
