@@ -104,13 +104,20 @@ this problem, and Back is the one control people expect to work.
 - Commit: `test: a Ctrl or middle click on a section link leaves this page alone`
 - Done: yes
 
+### Step 5 (/test: criterion 3 did not check that the section is on screen)
+
+- Files: `test/e2e-test/landing.spec.ts`
+- Tests: browser: after a click in the phone menu, the section is on screen (criterion 3)
+- Commit: `test: a phone menu click brings its section on screen`
+- Done: yes
+
 ### Criteria to steps
 
 | Criterion | Step |
 | --------- | ---- |
 | 1         | 3    |
 | 2         | 3    |
-| 3         | 3    |
+| 3         | 3, 5 |
 | 4         | 3    |
 | 5         | 1, 4 |
 | 6         | 3    |

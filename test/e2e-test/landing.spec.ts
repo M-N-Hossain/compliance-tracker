@@ -143,6 +143,7 @@ test.describe("section links and the Back button", () => {
     await page.getByRole("button", { name: "Menu" }).click();
     await page.getByRole("link", { name: "AI", exact: true }).click();
     await expect(page).toHaveURL(/#ai-control$/);
+    await expect(page.locator("#ai-control")).toBeInViewport();
     await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
 
     await page.goBack();
