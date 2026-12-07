@@ -5,33 +5,37 @@ keeps the plan and a short result. This file keeps the proof.
 
 ## Evidence
 
-Date: 2026-12-07. Commit: 6927ea2.
+Date: 2026-12-07. Commit: 752b4b1.
 
-| Check                                            | Result                |
-| ------------------------------------------------ | --------------------- |
-| `npm run check` (lint, format, types)            | clean                 |
-| `npm run test:unit`                              | 166 passed (21 files) |
-| `npm test` (all Vitest, test database)           | 281 passed (34 files) |
-| `npm run test:e2e`                               | 46 passed             |
-| `node test/hook-test/block-destructive.test.mjs` | 64 of 64 passed       |
+| Check                                            | Result                                       |
+| ------------------------------------------------ | -------------------------------------------- |
+| `npm run lint`                                   | 0 errors, 4 warnings (local file, see notes) |
+| `npm run check` (lint, format, types)            | FAILED at the format step (local file)       |
+| `npm run typecheck` (run on its own)             | clean                                        |
+| `npx prettier --check . '!.github/modernize/**'` | clean                                        |
+| `npm run test:unit`                              | 166 passed (21 files)                        |
+| `npm test` (all Vitest, test database)           | 281 passed (34 files)                        |
+| `npm run test:e2e`                               | 46 passed                                    |
+| `node test/hook-test/block-destructive.test.mjs` | 64 of 64 passed                              |
 
-| Criterion | Result     | Evidence                                                                                                                                                           |
-| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1         | pass       | landing.spec.ts: "one Back click returns to the page before, after three section links"                                                                            |
-| 2         | pass       | landing.spec.ts: "the address bar shows the section and it is on screen"                                                                                           |
-| 3         | not proven | landing.spec.ts: "the phone menu behaves the same and closes"                                                                                                      |
-| 4         | pass       | landing.spec.ts: "the logo link goes to the top the same way"                                                                                                      |
-| 5         | pass       | landing.spec.ts: "a Ctrl click or a middle click opens a new page and leaves this one alone"; landing.test.ts: "leaves a click with a modifier key to the browser" |
-| 6         | pass       | landing.spec.ts: "a link with a section in the address opens at that section"                                                                                      |
-| 7         | pass       | landing.spec.ts: "Tab goes on from the section after a click, not from the top of the page"                                                                        |
+| Criterion | Result | Evidence                                                                                                                                                           |
+| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1         | pass   | landing.spec.ts: "one Back click returns to the page before, after three section links"                                                                            |
+| 2         | pass   | landing.spec.ts: "the address bar shows the section and it is on screen"                                                                                           |
+| 3         | pass   | landing.spec.ts: "the phone menu behaves the same and closes"                                                                                                      |
+| 4         | pass   | landing.spec.ts: "the logo link goes to the top the same way"                                                                                                      |
+| 5         | pass   | landing.spec.ts: "a Ctrl click or a middle click opens a new page and leaves this one alone"; landing.test.ts: "leaves a click with a modifier key to the browser" |
+| 6         | pass   | landing.spec.ts: "a link with a section in the address opens at that section"                                                                                      |
+| 7         | pass   | landing.spec.ts: "Tab goes on from the section after a click, not from the top of the page"                                                                        |
 
 Security checklist: it requires no tests. Every item is "Not applicable" with its reason, because
 no route, data, file or paid call changes.
 
 Notes:
 
-- Criterion 3: the test passes and proves the address, one Back and the closed menu. It never checks
-  that the section is on screen at phone width, which criterion 3 takes from criterion 2.
+- `npm run check` and the lint warnings: the only file reported is
+  `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs`. It is not part of the
+  repo. Its folder's own `.gitignore` hides it from git, but Prettier and ESLint still read it.
 - Criterion 5: the browser test presses Ctrl and the middle button on the real link. Cmd is proven
   only by the unit test of the decision function.
 - Criteria 2 and 6 also pass on the old plain links, so they only guard against a regression.
