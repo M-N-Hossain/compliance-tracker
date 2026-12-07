@@ -62,6 +62,11 @@ Chrome on localhost with `npm run dev`. The page to go back to was `/api/health`
 - Console on `/dashboard`: `PrismaClientKnownRequestError`, the table `public.User` does not
   exist. The development database volume was new and had no migrations applied.
 
+Accepted by the developer on 2026-12-07, before the PR, without further runs:
+
+- `npm run check` failing on the local `.github/modernize/` file (issue #53).
+- Criterion 5 in the browser: middle click and Cmd click not run.
+
 ## Review
 
 ### Round 1
