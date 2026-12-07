@@ -118,11 +118,11 @@ this problem, and Back is the one control people expect to work.
 
 ## Evidence and review
 
-- **Tests (2026-12-06, commit 30c965b):** `npm run check` is clean, and all 166 unit, 281 Vitest and
-  45 browser tests pass, and the hook test (64) passes. All 7 criteria pass.
-- **Limits:** criterion 5 is proven only for the decision function. A real Ctrl+click opened a new tab
-  without moving the page. Criteria 2 and 6 also passed on the
-  old links, so they only guard against a regression. /ui-test ran on 2026-12-06 (commit 8d30051): 6 of 7 criteria pass in the browser. Criterion 3 (phone menu) was not run because the window would not get narrow, and the middle click was not tried.
+- **Tests (2026-12-07, commit 6927ea2):** `npm run check` is clean, and all 166 unit, 281 Vitest and
+  46 browser tests pass, and the hook test (64) passes. 6 criteria pass, 1 is not proven.
+- **Limits:** criterion 3 is not proven: no test checks that the section is on screen after a click
+  in the phone menu. Cmd click is proven only for the decision function. Criteria 2 and 6 also passed
+  on the old links, so they only guard against a regression. /ui-test has not run on this commit.
 - **Review:** round 1 ran on 2026-12-06 (commit e3b261e): 10 findings. 1 to fix (F2, Step 4),
   1 sent to issue #51, 8 declined.
 - Details: docs/evidence/013-landing-nav-history.md.
